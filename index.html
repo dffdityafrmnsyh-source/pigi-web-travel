@@ -1,128 +1,917 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PIGI Nusantara — Prototype</title>
-<style>
-:root{--bg:#F5F5F0;--sf:#fff;--ln:#E2E2DA;--pr:#1B3B2B;--onp:#fff;--mint:#E8EFEA;--am:#E6B34B;--ink:#1A1F1C;--mu:#5C6660;--dg:#B4432F;--ok:#2E7D4F}
-@media(prefers-color-scheme:dark){:root{--bg:#0F1A14;--sf:#182920;--ln:#263D31;--pr:#A3C9B2;--onp:#0F1A14;--mint:#22382C;--ink:#EEF3EF;--mu:#A5B5AA;--dg:#F08A73;--ok:#5CCB8A}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:80px}
-header{position:sticky;top:0;z-index:20;background:var(--sf);border-bottom:1px solid var(--ln);display:flex;gap:6px;align-items:center;padding:10px 14px;flex-wrap:wrap}
-.logo{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#1B3B2B;color:#E6B34B;font-weight:800}
-.tabs{display:flex;gap:4px;flex:1;overflow-x:auto}.tab{border:0;background:none;color:var(--ink);font:700 13px inherit;font-family:inherit;padding:8px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
-.tab.on{background:var(--pr);color:var(--onp)}
-main{max-width:1180px;margin:0 auto;padding:16px 14px}h1{margin:0 0 4px;font-size:26px}h2{font-size:19px;margin:18px 0 8px}
-.mu{color:var(--mu);font-size:13px}.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px}
-.btn{border:0;background:var(--pr);color:var(--onp);font:700 13px inherit;font-family:inherit;padding:8px 13px;border-radius:10px;cursor:pointer}
-.btn.s{background:var(--mint);color:var(--ink)}.btn.a{background:var(--am);color:#1A1F1C}.btn.x{background:none;border:1px solid var(--ln);color:var(--ink)}
-input,select{font:inherit;padding:8px 10px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--ink);max-width:100%}
-.g2{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}@media(max-width:860px){.g2{grid-template-columns:1fr}}
-.gr{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.li{display:flex;gap:10px;padding:10px;border:1px solid var(--ln);border-radius:14px;background:var(--sf);margin-bottom:8px}.li svg{width:84px;height:64px;border-radius:10px;flex:none}.li>div{flex:1;min-width:0}
-.bd{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;color:#fff}.c0{background:#3E8E63}.c1{background:#5C8FB0}.c2{background:#C98A1B}.c3{background:#B4432F}
-.mp{border:1px solid var(--ln);border-radius:16px;overflow:hidden;background:var(--mint)}.mp svg{display:block;width:100%;height:auto}
-.ov{position:fixed;inset:0;background:#0009;z-index:50;display:grid;place-items:center;padding:14px}.md{background:var(--sf);border-radius:18px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:18px}
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gal svg,.gal img,.gal video{width:100%;height:96px;object-fit:cover;border-radius:10px}
-.pl{border:2px solid var(--ln)}.pl.cur{border-color:var(--am)}.pl ul{padding-left:18px;margin:8px 0;font-size:13.5px}.pr{font-size:26px;font-weight:800}
-table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid var(--ln);text-align:left;font-size:13.5px}
-#fab{position:fixed;right:16px;bottom:16px;z-index:30;box-shadow:0 4px 16px #0004;padding:12px 16px}
-#chat{position:fixed;right:12px;bottom:68px;z-index:40;width:min(400px,calc(100vw - 24px));height:min(560px,70vh);background:var(--sf);border:1px solid var(--ln);border-radius:18px;display:none;flex-direction:column;box-shadow:0 8px 30px #0005}
-#chat.on{display:flex}#ms{flex:1;overflow:auto;padding:12px}.b{max-width:92%;padding:9px 12px;border-radius:14px;margin-bottom:8px;background:var(--mint)}.b.u{background:var(--pr);color:var(--onp);margin-left:auto}
-.mc{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:8px;margin-top:6px}.ch{border:1px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:99px;padding:4px 10px;font:600 12px inherit;font-family:inherit;cursor:pointer;margin:3px 3px 0 0}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#1A1F1C;color:#fff;padding:10px 16px;border-radius:12px;z-index:90;display:none;font-weight:600}
-.qr{display:grid;grid-template-columns:repeat(9,1fr);width:108px;border:6px solid #fff;background:#fff}.qr i{aspect-ratio:1;background:#fff}.qr i.k{background:#000}
-</style></head><body>
-<header><span class="logo">P</span><b style="font-size:18px">PIGI</b><span class="mu">Nusantara</span><nav class="tabs" id="nav"></nav><span id="usr"></span></header>
-<main id="v"></main><button class="btn a" id="fab" data-act="chat">✦ Dayn AI</button>
-<aside id="chat"><div class="row" style="padding:10px 12px;border-bottom:1px solid var(--ln)"><b style="flex:1">Dayn AI · asisten wisata</b><span class="mu" id="qt"></span><button class="btn x" data-act="chat">×</button></div><div id="ms"></div>
-<div class="row" style="padding:8px 10px;border-top:1px solid var(--ln)"><input id="qi" placeholder="Tanya apa saja soal wisata Nusantara…" style="flex:1"><button class="btn" data-act="ask">Kirim</button></div></aside>
-<div id="m"></div><div id="toast"></div>
-<script>
-const DATA=[["Aceh","Banda Aceh","BTJ","Tugu Nol Kilometer","Sabang","heritage","5.906","95.216","1","Penanda ujung barat Indonesia di Pulau Weh."],["Aceh","Banda Aceh","BTJ","Pantai Iboih & Pulau Rubiah","Sabang","beach","5.875","95.256","1","Snorkeling dan selam di air jernih."],["Aceh","Banda Aceh","BTJ","Masjid Raya Baiturrahman","Banda Aceh","heritage","5.554","95.317","0","Masjid ikonik dan simbol keteguhan Aceh."],["Aceh","Banda Aceh","BTJ","Danau Laut Tawar","Aceh Tengah","nature","4.61","96.92","0","Danau dataran tinggi Gayo, negeri kopi."],["Sumatera Utara","Medan","KNO","Danau Toba & Samosir","Samosir","nature","2.61","98.83","1","Danau vulkanik raksasa dengan budaya Batak."],["Sumatera Utara","Medan","KNO","Bukit Lawang","Langkat","nature","3.545","98.12","3","Trekking melihat orangutan Sumatra bersama pemandu."],["Sumatera Utara","Medan","KNO","Istana Maimun","Medan","heritage","3.575","98.684","1","Istana Kesultanan Deli."],["Sumatera Utara","Medan","KNO","Desa Bawomataluo","Nias Selatan","heritage","0.616","97.771","1","Desa adat dan tradisi lompat batu."],["Sumatera Barat","Padang","PDG","Jam Gadang","Bukittinggi","heritage","-0.305","100.369","0","Menara jam ikon Bukittinggi."],["Sumatera Barat","Padang","PDG","Lembah Harau","Lima Puluh Kota","nature","-0.105","100.668","1","Tebing granit tinggi dan air terjun."],["Sumatera Barat","Padang","PDG","Istano Basa Pagaruyung","Tanah Datar","heritage","-0.471","100.621","1","Replika istana Minangkabau."],["Sumatera Barat","Padang","PDG","Kepulauan Mentawai","Mentawai","beach","-2.03","99.59","3","Selancar kelas dunia dan budaya Mentawai."],["Riau","Pekanbaru","PKU","Istana Siak Sri Indrapura","Siak","heritage","0.796","102.049","1","Istana Kesultanan Siak."],["Riau","Pekanbaru","PKU","Candi Muara Takus","Kampar","temple","0.336","100.642","1","Kompleks candi Buddha di Sumatra."],["Riau","Pekanbaru","PKU","Taman Nasional Tesso Nilo","Pelalawan","nature","-0.25","101.95","2","Hutan dataran rendah habitat gajah."],["Kepulauan Riau","Tanjungpinang","TNJ / BTH","Pulau Penyengat","Tanjungpinang","heritage","0.928","104.42","1","Pulau bersejarah kebudayaan Melayu."],["Kepulauan Riau","Tanjungpinang","TNJ / BTH","Pantai Lagoi","Bintan","beach","1.18","104.38","2","Kawasan resor pantai pasir putih."],["Kepulauan Riau","Tanjungpinang","TNJ / BTH","Jembatan Barelang","Batam","heritage","0.983","104.042","0","Rangkaian jembatan antarpulau."],["Jambi","Jambi","DJB","Candi Muaro Jambi","Muaro Jambi","temple","-1.477","103.667","1","Kompleks percandian Buddha yang sangat luas."],["Jambi","Jambi","DJB","Gunung Kerinci","Kerinci","nature","-1.697","101.264","2","Gunung api tertinggi di Indonesia."],["Jambi","Jambi","DJB","Danau Gunung Tujuh","Kerinci","nature","-1.7","101.42","1","Danau tinggi dikelilingi tujuh puncak."],["Sumatera Selatan","Palembang","PLM","Jembatan Ampera","Palembang","heritage","-2.992","104.764","0","Ikon Palembang di atas Sungai Musi."],["Sumatera Selatan","Palembang","PLM","Pulau Kemaro","Palembang","heritage","-2.975","104.815","1","Pulau delta dengan pagoda."],["Sumatera Selatan","Palembang","PLM","Gunung Dempo","Pagar Alam","nature","-4.016","103.121","1","Kebun teh dan jalur pendakian."],["Kep. Bangka Belitung","Pangkalpinang","PGK / TJQ","Pantai Tanjung Tinggi","Belitung","beach","-2.553","107.715","0","Pantai berbatu granit raksasa."],["Kep. Bangka Belitung","Pangkalpinang","PGK / TJQ","Pulau Lengkuas","Belitung","beach","-2.538","107.619","2","Mercusuar tua dan snorkeling."],["Kep. Bangka Belitung","Pangkalpinang","PGK / TJQ","Pantai Parai Tenggiri","Bangka","beach","-1.8","106.13","1","Pantai granit di Sungailiat."],["Bengkulu","Bengkulu","BKS","Benteng Marlborough","Bengkulu","heritage","-3.787","102.251","1","Benteng peninggalan Inggris."],["Bengkulu","Bengkulu","BKS","Rumah Pengasingan Bung Karno","Bengkulu","heritage","-3.799","102.263","1","Rumah pengasingan Soekarno."],["Bengkulu","Bengkulu","BKS","Habitat Rafflesia Taba Penanjung","Bengkulu Tengah","nature","-3.7","102.53","1","Kawasan pengamatan bunga Rafflesia."],["Lampung","Bandar Lampung","TKG","TN Way Kambas","Lampung Timur","nature","-4.93","105.77","2","Konservasi gajah dan badak Sumatra."],["Lampung","Bandar Lampung","TKG","Teluk Kiluan","Tanggamus","beach","-5.77","105.1","2","Wisata melihat lumba-lumba."],["Lampung","Bandar Lampung","TKG","Pulau Pahawang","Pesawaran","beach","-5.67","105.22","2","Snorkeling dekat Bandar Lampung."],["DKI Jakarta","Jakarta","CGK / HLP","Monumen Nasional","Jakarta Pusat","heritage","-6.175","106.827","1","Tugu kemerdekaan di jantung ibu kota."],["DKI Jakarta","Jakarta","CGK / HLP","Kota Tua","Jakarta Barat","heritage","-6.135","106.813","1","Kawasan kolonial dan museum."],["DKI Jakarta","Jakarta","CGK / HLP","Kepulauan Seribu","Kepulauan Seribu","beach","-5.74","106.61","2","Pulau-pulau untuk liburan singkat."],["Jawa Barat","Bandung","KJT / BDO","Kawah Putih","Bandung","nature","-7.166","107.402","2","Danau kawah berwarna pucat kehijauan."],["Jawa Barat","Bandung","KJT / BDO","Kebun Raya Bogor","Bogor","nature","-6.598","106.799","1","Kebun raya bersejarah."],["Jawa Barat","Bandung","KJT / BDO","Pantai Pangandaran","Pangandaran","beach","-7.7","108.655","1","Pantai dan cagar alam."],["Jawa Barat","Bandung","KJT / BDO","Saung Angklung Udjo","Bandung","heritage","-6.898","107.655","2","Pertunjukan dan belajar angklung."],["Banten","Serang","CGK","Desa Adat Baduy","Lebak","heritage","-6.61","106.23","1","Komunitas adat yang menjaga tradisi."],["Banten","Serang","CGK","TN Ujung Kulon","Pandeglang","nature","-6.75","105.33","3","Habitat badak Jawa."],["Banten","Serang","CGK","Banten Lama","Serang","heritage","-6.036","106.154","0","Situs Kesultanan Banten."],["Jawa Tengah","Semarang","SRG","Candi Borobudur","Magelang","temple","-7.608","110.204","2","Candi Buddha terbesar di dunia, Warisan Dunia UNESCO."],["Jawa Tengah","Semarang","SRG","Dataran Tinggi Dieng","Wonosobo","nature","-7.205","109.906","1","Candi, kawah, dan embun beku."],["Jawa Tengah","Semarang","SRG","Lawang Sewu","Semarang","heritage","-6.984","110.41","1","Gedung kolonial ikonik."],["Jawa Tengah","Semarang","SRG","Karimunjawa","Jepara","beach","-5.85","110.43","2","Kepulauan untuk snorkeling."],["DI Yogyakarta","Yogyakarta","YIA","Candi Prambanan","Sleman","temple","-7.752","110.492","2","Kompleks candi Hindu abad ke-9."],["DI Yogyakarta","Yogyakarta","YIA","Keraton Yogyakarta","Yogyakarta","heritage","-7.805","110.364","1","Istana Kesultanan yang masih hidup."],["DI Yogyakarta","Yogyakarta","YIA","Pantai Parangtritis","Bantul","beach","-8.025","110.329","1","Pantai selatan legendaris."],["Jawa Timur","Surabaya","SUB","Gunung Bromo","Probolinggo","nature","-7.942","112.953","2","Lautan pasir dan matahari terbit."],["Jawa Timur","Surabaya","SUB","Kawah Ijen","Banyuwangi","nature","-8.058","114.242","2","Kawah asam dan fenomena api biru."],["Jawa Timur","Surabaya","SUB","Situs Trowulan","Mojokerto","temple","-7.56","112.38","1","Jejak ibu kota Majapahit."],["Jawa Timur","Surabaya","SUB","Taman Nasional Baluran","Situbondo","nature","-7.85","114.37","1","Savana dan satwa liar."],["Bali","Denpasar","DPS","Pura Uluwatu","Badung","temple","-8.829","115.085","2","Pura di tebing dengan tari kecak."],["Bali","Denpasar","DPS","Sawah Tegallalang","Gianyar","nature","-8.431","115.279","1","Sawah berundak dengan sistem subak."],["Bali","Denpasar","DPS","Pura Ulun Danu Beratan","Tabanan","temple","-8.275","115.167","2","Pura di tepi danau pegunungan."],["Bali","Denpasar","DPS","Nusa Penida","Klungkung","beach","-8.728","115.544","2","Tebing laut dan pantai dramatis."],["Nusa Tenggara Barat","Mataram","LOP","Gunung Rinjani","Lombok Timur","nature","-8.411","116.457","3","Gunung api dan Danau Segara Anak."],["Nusa Tenggara Barat","Mataram","LOP","Gili Trawangan","Lombok Utara","beach","-8.351","116.038","2","Pulau kecil tanpa kendaraan bermotor."],["Nusa Tenggara Barat","Mataram","LOP","Mandalika","Lombok Tengah","beach","-8.895","116.295","1","Pantai selatan dan sirkuit."],["Nusa Tenggara Timur","Kupang","KOE / LBJ","TN Komodo","Manggarai Barat","nature","-8.57","119.49","3","Habitat komodo, Warisan Dunia UNESCO."],["Nusa Tenggara Timur","Kupang","KOE / LBJ","Desa Wae Rebo","Manggarai","heritage","-8.77","120.284","2","Rumah kerucut Mbaru Niang."],["Nusa Tenggara Timur","Kupang","KOE / LBJ","Danau Kelimutu","Ende","nature","-8.77","121.82","2","Tiga danau kawah yang berubah warna."],["Nusa Tenggara Timur","Kupang","KOE / LBJ","Desa Adat Ratenggaro","Sumba Barat Daya","heritage","-9.68","119","1","Rumah menara dan kubur batu Sumba."],["Kalimantan Barat","Pontianak","PNK","Tugu Khatulistiwa","Pontianak","heritage","0.001","109.322","0","Monumen di garis khatulistiwa."],["Kalimantan Barat","Pontianak","PNK","Danau Sentarum","Kapuas Hulu","nature","0.85","112.1","2","Danau musiman dan lahan basah."],["Kalimantan Barat","Pontianak","PNK","Singkawang","Singkawang","heritage","0.906","108.987","0","Kota seribu kelenteng, meriah saat Cap Go Meh."],["Kalimantan Tengah","Palangka Raya","PKY","TN Tanjung Puting","Kotawaringin Barat","nature","-2.9","111.9","3","Susur sungai dengan klotok melihat orangutan."],["Kalimantan Tengah","Palangka Raya","PKY","Bukit Tangkiling","Palangka Raya","nature","-1.98","113.75","1","Bukit dengan pandangan hutan."],["Kalimantan Tengah","Palangka Raya","PKY","Sungai Sebangau","Palangka Raya","nature","-2.32","113.9","2","Hutan rawa gambut berair hitam."],["Kalimantan Selatan","Banjarbaru","BDJ","Pasar Terapung Lok Baintan","Banjar","shopping","-3.29","114.66","1","Pasar di atas perahu."],["Kalimantan Selatan","Banjarbaru","BDJ","Loksado","Hulu Sungai Selatan","nature","-2.79","115.5","2","Rakit bambu di Pegunungan Meratus."],["Kalimantan Selatan","Banjarbaru","BDJ","Pasar Intan Martapura","Banjar","shopping","-3.415","114.848","0","Sentra batu permata."],["Kalimantan Timur","Samarinda","BPN / AAP","Kepulauan Derawan","Berau","beach","2.285","118.243","3","Penyu, ubur-ubur, dan laut jernih."],["Kalimantan Timur","Samarinda","BPN / AAP","Museum Mulawarman","Kutai Kartanegara","heritage","-0.414","116.987","1","Peninggalan Kesultanan Kutai."],["Kalimantan Timur","Samarinda","BPN / AAP","Ibu Kota Nusantara","Penajam Paser Utara","heritage","-0.97","116.71","0","Kawasan ibu kota baru."],["Kalimantan Utara","Tanjung Selor","TRK","TN Kayan Mentarang","Malinau","nature","2.9","115.8","3","Hutan luas di jantung Kalimantan."],["Kalimantan Utara","Tanjung Selor","TRK","Kawasan Mangrove Bekantan","Tarakan","nature","3.3","117.58","1","Melihat bekantan di hutan bakau."],["Kalimantan Utara","Tanjung Selor","TRK","Dataran Tinggi Krayan","Nunukan","nature","3.92","115.7","2","Sawah dataran tinggi dan budaya Dayak."],["Sulawesi Utara","Manado","MDC","TN Bunaken","Manado","beach","1.62","124.76","2","Dinding karang kelas dunia."],["Sulawesi Utara","Manado","MDC","Danau Linow","Tomohon","nature","1.275","124.825","1","Danau belerang berubah warna."],["Sulawesi Utara","Manado","MDC","Cagar Alam Tangkoko","Bitung","nature","1.52","125.17","2","Tarsius dan yaki."],["Sulawesi Utara","Manado","MDC","Bukit Kasih","Minahasa","heritage","1.18","124.8","1","Simbol kerukunan antarumat."],["Gorontalo","Gorontalo","GTO","Wisata Hiu Paus Botubarani","Bone Bolango","beach","0.475","123.095","2","Pengamatan hiu paus dekat pantai."],["Gorontalo","Gorontalo","GTO","Benteng Otanaha","Gorontalo","heritage","0.56","123.01","1","Benteng di atas bukit Danau Limboto."],["Gorontalo","Gorontalo","GTO","Taman Laut Olele","Bone Bolango","beach","0.41","123.15","2","Karang dan spons unik."],["Sulawesi Tengah","Palu","PLW","Kepulauan Togean","Tojo Una-Una","beach","-0.38","121.95","3","Pulau terpencil di Teluk Tomini."],["Sulawesi Tengah","Palu","PLW","TN Lore Lindu","Poso","nature","-1.45","120.2","2","Hutan dan patung megalitik."],["Sulawesi Tengah","Palu","PLW","Danau Poso","Poso","nature","-1.9","120.62","1","Danau tektonik berair jernih."],["Sulawesi Barat","Mamuju","MJU","Pulau Karampuang","Mamuju","beach","-2.64","118.89","1","Pulau kecil dekat ibu kota provinsi."],["Sulawesi Barat","Mamuju","MJU","Air Terjun Tamasapi","Mamuju","nature","-2.69","118.96","1","Air terjun di perbukitan."],["Sulawesi Barat","Mamuju","MJU","Pantai Palippis","Polewali Mandar","beach","-3.49","119.15","1","Pantai di jalur pesisir Mandar."],["Sulawesi Selatan","Makassar","UPG","Tana Toraja (Ke'te Kesu)","Toraja Utara","heritage","-3","119.91","2","Tongkonan dan tradisi leluhur."],["Sulawesi Selatan","Makassar","UPG","Rammang-Rammang","Maros","nature","-4.93","119.6","1","Gugusan karst dan susur sungai."],["Sulawesi Selatan","Makassar","UPG","Benteng Rotterdam","Makassar","heritage","-5.134","119.405","0","Benteng bersejarah tepi laut."],["Sulawesi Selatan","Makassar","UPG","Pantai Tanjung Bira","Bulukumba","beach","-5.61","120.47","1","Pasir putih dan pembuatan pinisi di sekitarnya."],["Sulawesi Tenggara","Kendari","KDI","TN Wakatobi","Wakatobi","beach","-5.33","123.6","3","Surga selam segitiga karang."],["Sulawesi Tenggara","Kendari","KDI","Benteng Keraton Buton","Baubau","heritage","-5.47","122.6","1","Benteng Kesultanan Buton yang sangat luas."],["Sulawesi Tenggara","Kendari","KDI","Pulau Labengki","Konawe Utara","beach","-3.46","122.44","3","Gugusan karst di laut."],["Maluku","Ambon","AMQ","Banda Neira","Maluku Tengah","heritage","-4.525","129.9","3","Pulau pala dengan benteng kolonial."],["Maluku","Ambon","AMQ","Pantai Ora","Maluku Tengah","beach","-2.97","129.1","3","Teluk tenang di utara Seram."],["Maluku","Ambon","AMQ","Pantai Ngurbloat","Maluku Tenggara","beach","-5.66","132.66","1","Pasir putih halus di Kepulauan Kei."],["Maluku Utara","Sofifi","TTE","Benteng Tolukko","Ternate","heritage","0.814","127.388","1","Benteng era rempah."],["Maluku Utara","Sofifi","TTE","Pulau Maitara & Tidore","Tidore","beach","0.73","127.38","1","Pemandangan pulau yang terkenal."],["Maluku Utara","Sofifi","TTE","Pulau Morotai","Pulau Morotai","beach","2.05","128.32","2","Pantai dan jejak Perang Dunia II."],["Papua Barat","Manokwari","MKW","Pegunungan Arfak","Pegunungan Arfak","nature","-1.15","133.95","3","Pengamatan cenderawasih."],["Papua Barat","Manokwari","MKW","Pulau Mansinam","Manokwari","heritage","-0.9","134.095","1","Situs sejarah masuknya Injil di Papua."],["Papua Barat","Manokwari","MKW","Teluk Triton","Kaimana","beach","-3.91","134.1","3","Karang, hiu paus, dan lukisan tebing."],["Papua Barat Daya","Sorong","SOQ","Raja Ampat (Piaynemo)","Raja Ampat","beach","-0.565","130.28","3","Gugusan karst dan karang sangat kaya."],["Papua Barat Daya","Sorong","SOQ","Pulau Um","Sorong","nature","-0.8","131.23","2","Pulau kecil dengan kelelawar dan burung."],["Papua Barat Daya","Sorong","SOQ","Danau Ayamaru","Maybrat","nature","-1.27","132.2","1","Danau berair jernih kebiruan."],["Papua","Jayapura","DJJ","Danau Sentani","Jayapura","nature","-2.6","140.52","1","Danau luas dengan kampung dan seni ukir."],["Papua","Jayapura","DJJ","Bukit MacArthur","Jayapura","heritage","-2.54","140.49","0","Titik pandang bersejarah."],["Papua","Jayapura","DJJ","TN Teluk Cenderawasih (Biak-Yapen)","Biak Numfor","beach","-1.18","136.08","3","Gerbang bahari di Teluk Cenderawasih."],["Papua Tengah","Nabire","NBX","Hiu Paus Kwatisore","Nabire","beach","-3.23","134.95","3","Berjumpa hiu paus di Teluk Cenderawasih."],["Papua Tengah","Nabire","NBX","Danau Paniai","Paniai","nature","-3.88","136.35","2","Danau dataran tinggi."],["Papua Tengah","Nabire","NBX","Pegunungan Carstensz","Mimika","nature","-4.078","137.158","3","Puncak tertinggi Indonesia"],["Papua Pegunungan","Wamena","WMX","Lembah Baliem","Jayawijaya","heritage","-4.05","138.95","3","Budaya Dani dan festival lembah."],["Papua Pegunungan","Wamena","WMX","Danau Habema","Jayawijaya","nature","-4.14","138.68","3","Danau tinggi di kaki Trikora."],["Papua Pegunungan","Wamena","WMX","Pasir Putih Aikima","Jayawijaya","nature","-4.03","139","1","Hamparan pasir putih di pegunungan."],["Papua Selatan","Merauke","MKQ","Tugu Kembar Sabang-Merauke","Merauke","heritage","-8.48","140.39","0","Penanda ujung timur, pasangan tugu di Sabang."],["Papua Selatan","Merauke","MKQ","TN Wasur","Merauke","nature","-8.6","140.85","2","Savana, rawa, dan musamus (rumah rayap)."],["Papua Selatan","Merauke","MKQ","Kampung Asmat (Agats)","Asmat","heritage","-5.54","138.13","3","Seni ukir Asmat dan kota di atas papan."]];
-const D=DATA.map((r,i)=>({id:i,prov:r[0],cap:r[1],apt:r[2],name:r[3],kab:r[4],cat:r[5],lat:+r[6],lng:+r[7],cost:+r[8],desc:r[9]}));
-const PV={};D.forEach(d=>{const p=PV[d.prov]??={name:d.prov,cap:d.cap,apt:d.apt,la:0,lo:0,n:0};p.la+=d.lat;p.lo+=d.lng;p.n++});Object.values(PV).forEach(p=>{p.la/=p.n;p.lo/=p.n});
-const ISLS={SUM:['Aceh','Sumatera Utara','Sumatera Barat','Riau','Jambi','Sumatera Selatan','Bengkulu','Lampung'],JAW:['DKI Jakarta','Banten','Jawa Barat','Jawa Tengah','DI Yogyakarta','Jawa Timur'],BAL:['Bali'],NUS:['Nusa Tenggara Barat','Nusa Tenggara Timur'],KAL:['Kalimantan Barat','Kalimantan Tengah','Kalimantan Selatan','Kalimantan Timur','Kalimantan Utara'],SUL:['Sulawesi Utara','Gorontalo','Sulawesi Tengah','Sulawesi Barat','Sulawesi Selatan','Sulawesi Tenggara'],MAL:['Maluku','Maluku Utara'],PAP:['Papua','Papua Barat','Papua Barat Daya','Papua Tengah','Papua Pegunungan','Papua Selatan'],KEP:['Kepulauan Riau'],BBL:['Kep. Bangka Belitung']};
-const ISL={};for(const k in ISLS)ISLS[k].forEach(p=>ISL[p]=k);
-const NET={kereta:[['Banten','DKI Jakarta','Jawa Barat','Jawa Tengah','DI Yogyakarta','Jawa Timur'],['Lampung','Sumatera Selatan']],
-bus:[['Aceh','Sumatera Utara','Sumatera Barat','Riau','Jambi','Sumatera Selatan','Lampung'],['Banten','DKI Jakarta','Jawa Barat','Jawa Tengah','DI Yogyakarta','Jawa Timur','Bali'],['Kalimantan Barat','Kalimantan Tengah','Kalimantan Selatan','Kalimantan Timur','Kalimantan Utara'],['Sulawesi Utara','Gorontalo','Sulawesi Tengah','Sulawesi Selatan','Sulawesi Tenggara']],
-kapal:[['DKI Jakarta','Jawa Timur','Sulawesi Selatan','Maluku','Papua Barat Daya','Papua'],['Jawa Timur','Nusa Tenggara Timur'],['Sumatera Utara','Kepulauan Riau','DKI Jakarta','Kalimantan Barat']]};
-const COL={kereta:'#C0392B',bus:'#2E86C1',kapal:'#16A085',pesawat:'#8E44AD'},CC={beach:'#2E86C1',nature:'#2E7D4F',heritage:'#B7791F',temple:'#8E44AD',shopping:'#C2185B'},CN={beach:'Pantai & laut',nature:'Alam',heritage:'Budaya & sejarah',temple:'Tempat ibadah/candi',shopping:'Belanja'};
-const CR=['Lengang','Normal','Ramai','Penuh'],COST=['Gratis–Rp50rb','Rp50–150rb','Rp150–400rb','Rp400rb+'],COSTV=[25000,100000,275000,600000];
-const rp=n=>'Rp '+(Math.round(n/1000)*1000).toLocaleString('id-ID'),hs=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),$=s=>document.querySelector(s);
-const hav=(a,b)=>{const r=Math.PI/180,x=Math.sin((b.la-a.la)*r/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin((b.lo-a.lo)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
-const dd=d=>({la:d.lat,lo:d.lng});
-const S={tab:'jelajah',user:null,plan:[],force:new Set(),tix:[],cat:'all',q:'',prov:'all',tr:{o:'DKI Jakarta',d:'Bali',pax:1,lay:{kereta:1,bus:0,kapal:1,pesawat:0}},msgs:[],ctx:{},n:0,sel:null};
-try{S.user=JSON.parse(localStorage.pigiUser||'null')}catch(e){}
-const sv=()=>{try{localStorage.pigiUser=JSON.stringify(S.user)}catch(e){}};
-const T=()=>S.user?S.user.tier:-1,TN=['Free','Plus','Pro'];
-const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
-const crowd=d=>S.force.has(d.id)?3:(h=>h<8?3:h<30?2:h<65?1:0)(hs(d.name)%100);
-const bd=d=>`<span class="bd c${crowd(d)}">${CR[crowd(d)]}</span>`;
-const alts=d=>D.filter(x=>x.id!==d.id&&x.cat===d.cat&&crowd(x)<3&&!S.plan.includes(x.id)).map(x=>[x,hav(dd(d),dd(x))+(x.prov===d.prov?-400:0)]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0]);
-function art(cat,seed,big){const h=hs(seed+cat)%360,w=['<circle cx="70" cy="18" r="9" fill="#FFD66B"/><path d="M0 50Q15 44 30 50T60 50T90 50V64H0Z" fill="#fff6"/><path d="M0 56Q20 50 40 56T80 56V64H0Z" fill="#fff9"/>','<path d="M0 64L22 24L38 46L54 18L84 64Z" fill="#0004"/><path d="M30 64L60 32L90 64Z" fill="#0003"/>','<path d="M22 64V40H62V64M30 40V30H54V40M38 30V20H46V30" fill="#0005"/>','<path d="M42 64V30Q42 14 42 10Q42 14 42 30M24 64V44H60V64" fill="#0005"/><circle cx="42" cy="12" r="4" fill="#0005"/>','<path d="M8 64V34H28V64M32 64V22H52V64M56 64V40H78V64" fill="#0005"/>'],i=['beach','nature','heritage','temple','shopping'].indexOf(cat);return`<svg viewBox="0 0 84 64" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${seed.length}${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl(${h},60%,70%)"/><stop offset="1" stop-color="hsl(${(h+40)%360},50%,45%)"/></linearGradient></defs><rect width="84" height="64" fill="url(#g${seed.length}${h})"/>${w[i<0?0:i]}</svg>`}
-const MEDIA={/* 'Nama Destinasi':{foto:['url1','url2','url3'],video:'url.mp4'} — isi dengan dokumentasi asli */};
-function mp(sel){const R=S.sel?.route,L=S.tr.lay,X=p=>(p.lo-94.5)*19.5,Y=p=>(6.5-p.la)*19.5;let s=`<svg viewBox="0 0 917 351">`;Object.values(PV).forEach(p=>s+=`<circle cx="${X(p)}" cy="${Y(p)}" r="15" fill="var(--ln)" opacity=".7"/>`);
-const ln=(c,ch,w)=>ch.forEach(a=>{const pts=a.filter(n=>PV[n]).map(n=>X(PV[n])+','+Y(PV[n]));s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" opacity=".8" stroke-linejoin="round"/>`});
-if(S.tab==='transport'){for(const k in NET)if(L[k])ln(COL[k],NET[k],2.5);if(L.pesawat)['DKI Jakarta','Sulawesi Selatan'].forEach(h=>Object.values(PV).forEach(p=>{if(p.name!==h)s+=`<path d="M${X(PV[h])} ${Y(PV[h])}Q${(X(PV[h])+X(p))/2} ${Math.min(Y(PV[h]),Y(p))-30} ${X(p)} ${Y(p)}" fill="none" stroke="${COL.pesawat}" stroke-width="1" opacity=".35"/>`}));
-const t=S.tr;if(PV[t.o]&&PV[t.d]){const a=PV[t.o],b=PV[t.d];s+=`<path d="M${X(a)} ${Y(a)}Q${(X(a)+X(b))/2} ${Math.min(Y(a),Y(b))-25} ${X(b)} ${Y(b)}" fill="none" stroke="var(--am)" stroke-width="4" stroke-dasharray="8 5"/>`;[a,b].forEach((p,i)=>s+=`<circle cx="${X(p)}" cy="${Y(p)}" r="7" fill="${i?'#B4432F':'#1B3B2B'}" stroke="#fff" stroke-width="2"/><text x="${X(p)+9}" y="${Y(p)-8}" font-size="13" font-weight="800" fill="var(--ink)">${p.cap}</text>`)}
-Object.values(PV).forEach(p=>s+=`<circle cx="${X(p)}" cy="${Y(p)}" r="3" fill="var(--ink)" data-act="trd" data-p="${p.name}" style="cursor:pointer"><title>${p.cap}</title></circle>`)}
-else{sel.forEach(d=>{const f=crowd(d)===3;s+=`<circle cx="${X(dd(d))}" cy="${Y(dd(d))}" r="${S.sel===d.id?8:5}" fill="${CC[d.cat]}" stroke="${f?'#B4432F':'#fff'}" stroke-width="${f?3:1.5}" data-act="det" data-id="${d.id}" style="cursor:pointer"><title>${d.name}</title></circle>`})}
-return s+'</svg>'}
-function row(d,extra=''){return`<div class="li">${art(d.cat,d.name)}<div><b>${d.name}</b> ${bd(d)}<div class="mu">${d.kab}, ${d.prov} · ${CN[d.cat]} · ${COST[d.cost]}</div><div class="row" style="margin-top:4px"><button class="btn s" data-act="det" data-id="${d.id}">Detail</button><button class="btn" data-act="add" data-id="${d.id}">+ Rencana</button>${extra}</div></div></div>`}
-const flt=()=>D.filter(d=>(S.cat==='all'||d.cat===S.cat)&&(S.prov==='all'||d.prov===S.prov)&&(d.name+d.kab+d.prov+d.desc).toLowerCase().includes(S.q.toLowerCase()));
-function upd(){const L=flt();$('#lst').innerHTML=`<div class="mu" style="margin-bottom:6px">${L.length} destinasi</div>`+L.slice(0,30).map(d=>row(d)).join('');$('#mpb').innerHTML=mp(L)}
-const V={
-jelajah(){const L=flt();return`<h1>Pigi ke mana di Nusantara?</h1><p class="mu">38 provinsi · ${D.length} destinasi · klik titik di peta untuk detail. Lingkar merah = sedang penuh.</p><div class="row" style="margin:10px 0"><input id="q" placeholder="Cari destinasi…" value="${S.q}" style="flex:1;min-width:160px"><select id="fc"><option value="all">Semua kategori</option>${Object.keys(CN).map(k=>`<option value="${k}" ${S.cat===k?'selected':''}>${CN[k]}</option>`).join('')}</select><select id="fp"><option value="all">Semua provinsi</option>${Object.keys(PV).map(k=>`<option ${S.prov===k?'selected':''}>${k}</option>`).join('')}</select><button class="btn a" data-act="sim">Simulasikan tempat penuh</button></div><div class="g2"><div class="mp" id="mpb">${mp(L)}</div><div id="lst"><div class="mu" style="margin-bottom:6px">${L.length} destinasi</div>${L.slice(0,30).map(d=>row(d)).join('')}</div></div>`},
-rencana(){const P=S.plan.map(i=>D[i]),tot=P.reduce((a,d)=>a+COSTV[d.cost],0);return`<h1>Rencana perjalananku</h1><p class="mu">Estimasi biaya tiket/aktivitas per orang. Tempat penuh bisa langsung diganti alternatif.</p><div class="row" style="margin:10px 0"><button class="btn a" data-act="gen">✦ Buat itinerary otomatis (Plus)</button><button class="btn s" data-act="sim">Simulasikan tempat penuh</button><button class="btn x" data-act="clr">Kosongkan</button>${T()<0?'':`<span class="mu">${TN[T()]}: ${T()?'rencana tak terbatas':P.length+'/4 tempat'}</span>`}</div>${P.length?P.map((d,i)=>(i%3?'':`<h2>Hari ${i/3+1}</h2>`)+row(d,`<button class="btn x" data-act="rm" data-id="${d.id}">Hapus</button>`)+(crowd(d)===3?`<div class="card" style="border-color:var(--dg);margin:-2px 0 10px"><b style="color:var(--dg)">${d.name} sedang penuh.</b> Alternatif sejenis:<div class="row" style="margin-top:6px">${alts(d).map(a=>`<button class="btn s" data-act="swap" data-id="${d.id}" data-to="${a.id}">Ganti → ${a.name} (${a.prov})</button>`).join('')||'Belum ada alternatif'}</div></div>`:'')).join('')+`<div class="card"><b>Total estimasi: ${rp(tot)}/orang</b> <span class="mu">· ${P.length} tempat</span></div>`:`<div class="card mu">Belum ada tempat. Tambah dari tab Jelajah atau tanya Dayn AI.</div>`}<h2>Tiket saya</h2>${S.tix.length?S.tix.map(t=>`<div class="card" style="margin-bottom:8px"><div class="row"><div style="flex:1"><b>${t.o} → ${t.d}</b> · ${t.n} · ${t.cls}<div class="mu">${t.date} ${t.jam} · ${t.pax} penumpang · ${rp(t.tot)}</div></div><div><div class="qr">${[...Array(81)].map((_,i)=>`<i class="${hs(t.code+i)%2?'k':''}"></i>`).join('')}</div><b style="font-size:12px">${t.code}</b></div></div></div>`).join(''):'<div class="card mu">Belum ada tiket. Pesan di tab Transportasi.</div>'}`},
-transport(){const t=S.tr,O=opts(t.o,t.d),pv=Object.keys(PV);return`<h1>Transportasi & tiket</h1><p class="mu">Peta jaringan kereta, bus, kapal, dan pesawat antar provinsi. Jaringan & harga bersifat ilustrasi untuk prototype.</p><div class="row" style="margin:10px 0"><select id="to">${pv.map(k=>`<option ${t.o===k?'selected':''}>${k}</option>`).join('')}</select>→<select id="td">${pv.map(k=>`<option ${t.d===k?'selected':''}>${k}</option>`).join('')}</select><input id="tp" type="number" min="1" max="9" value="${t.pax}" style="width:64px" title="Penumpang"><span class="mu">penumpang</span></div><div class="row" style="margin-bottom:8px">${Object.keys(COL).map(k=>`<button class="btn ${t.lay[k]?'':'x'}" style="${t.lay[k]?'background:'+COL[k]+';color:#fff':''}" data-act="lay" data-k="${k}">${k}</button>`).join('')}</div><div class="g2"><div class="mp">${mp([])}</div><div>${O.map((o,i)=>`<div class="card" style="margin-bottom:8px"><div class="row"><b style="flex:1;color:${COL[o.m]}">${o.n}</b><b>${rp(o.p)}</b></div><div class="mu">~${Math.floor(o.h)} jam ${Math.round(o.h%1*60)} mnt · mulai Rp/orang · ${o.note}</div><button class="btn" style="margin-top:6px" data-act="book" data-i="${i}">Pilih jadwal & pesan</button></div>`).join('')}</div></div>`},
-premium(){const P=[['Free','Rp0','Mulai jelajah',['124 destinasi se-Nusantara','Rencana hingga 4 tempat','Dayn AI 8 pertanyaan/sesi','Alternatif saat tempat penuh','Peta & perbandingan transportasi']],['Plus','Rp49.000','/bulan',['Rencana tanpa batas','Dayn AI tanpa batas','Itinerary otomatis per hari','Diskon tiket 5%','Info keramaian prioritas']],['Pro','Rp99.000','/bulan',['Semua fitur Plus','Diskon tiket 10%','Panduan offline per provinsi','Notifikasi tempat penuh + alternatif','Itinerary dari kurator lokal']]];return`<h1>Paket Premium</h1><p class="mu">Harga ilustrasi untuk prototype. Pembayaran disimulasikan.</p><div class="gr" style="margin-top:12px">${P.map((p,i)=>`<div class="card pl ${T()===i?'cur':''}"><b>${p[0]}</b> ${i===1?'<span class="bd c2">Populer</span>':''}<div class="pr">${p[1]}<small class="mu" style="font-size:13px"> ${p[2]}</small></div><ul>${p[3].map(x=>`<li>${x}</li>`).join('')}</ul>${T()===i?'<b style="color:var(--ok)">Paket aktif</b>':`<button class="btn ${i?'a':'s'}" data-act="up" data-t="${i}">${i?'Pilih '+p[0]:'Gunakan Free'}</button>`}</div>`).join('')}</div><h2>Hubungan income & outcome</h2><div class="card"><table><tr><th>Sumber income</th><th>Outcome yang dihasilkan</th></tr><tr><td>Premium Membership</td><td>Perencanaan lebih lengkap bagi wisatawan</td></tr><tr><td>Affiliate Commission (tiket)</td><td>Wisatawan terhubung dengan penyedia layanan</td></tr><tr><td>Featured Listings</td><td>Bisnis lokal mendapat promosi</td></tr><tr><td>Paid Personalized Itinerary</td><td>Rencana perjalanan yang disesuaikan</td></tr><tr><td>B2B Partnership</td><td>Mitra mendapat layanan promosi & insight</td></tr></table><p class="mu" style="margin:8px 0 0">Tahap awal: Premium, Itinerary, Featured Listings. Tahap pengembangan: Affiliate & B2B. Target angka ditentukan setelah pilot.</p></div>`}};
-function opts(o,d){const a=PV[o],b=PV[d],km=Math.max(hav(a,b),20),land=km*1.25,io=ISL[o],id=ISL[d],r=[];
-if(o===d)return[{m:'bus',n:'Travel / bus lokal',h:1.5,p:50000,note:'dalam provinsi'},{m:'kapal',n:'Taksi online',h:1,p:80000,note:'door to door'}];
-if(io===id||[io,id].sort().join()==='BAL,JAW')r.push({m:'bus',n:'Bus antarkota',h:land/50+(io!==id?2:0),p:60000+260*land,note:io!==id?'termasuk penyeberangan feri':'via jalan darat'});
-if((io==='JAW'&&id==='JAW')||[o,d].sort().join()==='Lampung,Sumatera Selatan')r.push({m:'kereta',n:'Kereta api',h:land/85,p:80000+400*land,note:'kelas ekonomi–eksekutif'});
-if(km>120)r.push({m:'pesawat',n:'Pesawat',h:km/700+2.2,p:300000+650*km,note:`${a.apt.split(' / ')[0]} → ${b.apt.split(' / ')[0]}, termasuk check-in`});
-if(io!==id&&km>150)r.push({m:'kapal',n:'Kapal Pelni',h:km/32+5,p:150000+230*km,note:'kapal penumpang antar pulau'});return r.sort((x,y)=>x.p-y.p)}
-function M(h){$('#m').innerHTML=h?`<div class="ov" data-act="close"><div class="md">${h}</div></div>`:''}
-function det(id){const d=D[id],m=MEDIA[d.name],al=crowd(d)===3?alts(d):[],q=encodeURIComponent(d.name+' '+d.prov);S.sel=id;
-M(`<div class="row"><h2 style="flex:1;margin:0">${d.name}</h2><button class="btn x" data-act="close">×</button></div><div class="mu">${d.kab}, ${d.prov} · ${CN[d.cat]}</div><p>${d.desc}</p><div class="gal">${m&&m.foto?m.foto.map(u=>`<img src="${u}" alt="${d.name}">`).join(''):[1,2,3].map(i=>art(d.cat,d.name+i)).join('')}</div>${m&&m.video?`<video src="${m.video}" controls style="width:100%;margin-top:6px;border-radius:10px"></video>`:''}<p class="mu">${m?'Dokumentasi tempat.':'Ilustrasi sementara — ganti dengan foto/video dokumentasi asli lewat objek MEDIA.'}</p><div class="row"><a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${q}">📷 Lihat foto</a><a class="btn s" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">▶ Lihat video</a></div><div class="card" style="margin:10px 0"><div class="row"><span>Keramaian: ${bd(d)}</span><span>Biaya: <b>${COST[d.cost]}</b></span><span>Bandara: <b>${d.apt}</b></span></div></div>${al.length?`<div class="card" style="border-color:var(--dg)"><b style="color:var(--dg)">Tempat ini sedang penuh.</b> Alternatif terdekat:${al.map(a=>row(a)).join('')}</div>`:''}<div class="row" style="margin-top:10px"><button class="btn" data-act="add" data-id="${d.id}">+ Tambah ke rencana</button><button class="btn a" data-act="tix" data-p="${d.prov}">Cari tiket ke ${d.prov}</button><button class="btn x" data-act="full" data-id="${d.id}">${S.force.has(id)?'Batalkan simulasi penuh':'Simulasikan penuh'}</button></div>`)}
-function login(msg){M(`<h2 style="margin-top:0">Masuk ke PIGI</h2><p class="mu">${msg||'Masuk untuk menyimpan rencana, memesan tiket, dan berlangganan.'} (simulasi, tanpa server)</p><div style="display:grid;gap:8px"><input id="ln" placeholder="Nama"><input id="le" placeholder="Email"><input id="lp" type="password" placeholder="Kata sandi"><button class="btn" data-act="dologin">Masuk</button></div><p class="mu">Atau akun demo untuk presentasi:</p><div class="row"><button class="btn s" data-act="demo" data-t="0">Demo Free</button><button class="btn s" data-act="demo" data-t="1">Demo Plus</button><button class="btn s" data-act="demo" data-t="2">Demo Pro</button></div>`)}
-function setU(n,t){S.user={name:n,tier:t};sv();M('');usr();R();toast(`Halo ${n}! Paket ${TN[t]}`)}
-const usr=()=>$('#usr').innerHTML=S.user?`<span class="mu">${S.user.name} · </span><span class="bd c1">${TN[S.user.tier]}</span> <button class="btn x" data-act="out">Keluar</button>`:'<button class="btn" data-act="login">Masuk</button>';
-function book(i){const t=S.tr,o=opts(t.o,t.d)[i],disc=[0,.05,.1][Math.max(T(),0)];S.bk={o,disc};
-M(`<h2 style="margin-top:0">${o.n}: ${t.o} → ${t.d}</h2><div style="display:grid;gap:8px"><label>Tanggal <input id="bd" type="date" value="2027-01-15"></label><label>Jam <select id="bj"><option>06:15</option><option>12:40</option><option>19:05</option></select></label><label>Kelas <select id="bc"><option value="1">Ekonomi</option><option value="1.35">Bisnis (+35%)</option><option value="1.8">Eksekutif (+80%)</option></select></label></div><p>${t.pax} penumpang · harga dasar ${rp(o.p)}/orang${disc?` · <b style="color:var(--ok)">diskon ${disc*100}% member</b>`:' · diskon 5–10% untuk Plus/Pro'}</p><div class="row"><button class="btn a" data-act="pay">Pesan tiket (simulasi bayar)</button><button class="btn x" data-act="close">Batal</button></div>`)}
-function up(t){if(!S.user)return login('Masuk dulu untuk memilih paket.');if(!t)return setU(S.user.name,0);M(`<h2 style="margin-top:0">Berlangganan ${TN[t]}</h2><p>${t==1?'Rp49.000':'Rp99.000'}/bulan · pilih metode (simulasi):</p><div style="display:grid;gap:6px"><label><input type="radio" name="pm" checked> QRIS</label><label><input type="radio" name="pm"> Virtual account</label><label><input type="radio" name="pm"> Kartu kredit</label></div><div class="row" style="margin-top:10px"><button class="btn a" data-act="setp" data-t="${t}">Bayar (simulasi)</button><button class="btn x" data-act="close">Batal</button></div>`)}
-function addP(id){if(S.plan.includes(id))return toast('Sudah ada di rencana');if(T()<1&&S.plan.length>=4)return M(`<h2 style="margin-top:0">Batas paket ${T()<0?'tamu':'Free'}: 4 tempat</h2><p>Upgrade ke Plus untuk rencana tanpa batas dan itinerary otomatis.</p><div class="row"><button class="btn a" data-act="tab" data-t="premium">Lihat paket</button><button class="btn x" data-act="close">Nanti</button></div>`);S.plan.push(id);toast(D[id].name+' ditambahkan');R()}
-function gen(prov,days,cat,max,silent){if(T()<1){if(silent)return false;M(`<h2 style="margin-top:0">Itinerary otomatis = fitur Plus</h2><p>Dayn AI menyusun rencana per hari, menghindari tempat penuh.</p><div class="row"><button class="btn a" data-act="tab" data-t="premium">Lihat paket</button><button class="btn s" data-act="demo" data-t="1">Coba akun Demo Plus</button></div>`);return false}
-const c=prov?cen(prov):{la:-2,lo:118};let p=D.filter(d=>(!cat||d.cat===cat)&&d.cost<=(max??3)&&crowd(d)<3).sort((a,b)=>hav(c,dd(a))-hav(c,dd(b))).slice(0,Math.min(days,5)*3);S.plan=p.map(d=>d.id);if(!silent){S.tab='rencana';R();toast('Itinerary dibuat: '+p.length+' tempat')}return p}
-const AL={jogja:'DI Yogyakarta',yogya:'DI Yogyakarta',jakarta:'DKI Jakarta',ntt:'Nusa Tenggara Timur',ntb:'Nusa Tenggara Barat',lombok:'Nusa Tenggara Barat','labuan bajo':'Nusa Tenggara Timur',komodo:'Nusa Tenggara Timur','raja ampat':'Papua Barat Daya',toba:'Sumatera Utara',bromo:'Jawa Timur',surabaya:'Jawa Timur',makassar:'Sulawesi Selatan',manado:'Sulawesi Utara',denpasar:'Bali',babel:'Kep. Bangka Belitung',kepri:'Kepulauan Riau'};
-const RG={sulawesi:'@SUL',jawa:'@JAW',sumatera:'@SUM',kalimantan:'@KAL','nusa tenggara':'@NUS',papua:'Papua',maluku:'Maluku'},RH={'@JAW':'DKI Jakarta','@SUM':'Sumatera Utara','@KAL':'Kalimantan Timur','@SUL':'Sulawesi Selatan','@NUS':'Nusa Tenggara Barat'},pm=(x,p)=>!p||(p[0]==='@'?ISL[x.prov]===p.slice(1):x.prov===p),pn=p=>p[0]==='@'?{'@JAW':'Pulau Jawa','@SUM':'Pulau Sumatera','@KAL':'Pulau Kalimantan','@SUL':'Pulau Sulawesi','@NUS':'Nusa Tenggara'}[p]:p,cen=p=>p[0]==='@'?(a=>({la:a.reduce((s,x)=>s+PV[x].la,0)/a.length,lo:a.reduce((s,x)=>s+PV[x].lo,0)/a.length}))(ISLS[p.slice(1)]):PV[p];
-function provs(s){let f=[];const add=(k,v)=>{const i=s.indexOf(k);if(i>=0)f.push({i,e:i+k.length,v})};Object.keys(PV).forEach(p=>{add(p.toLowerCase(),p);add(PV[p].cap.toLowerCase(),p)});for(const k in AL)add(k,AL[k]);for(const k in RG)add(k,RG[k]);f=f.filter(a=>!f.some(b=>b!==a&&b.i<=a.i&&b.e>=a.e&&(b.e-b.i>a.e-a.i)));const u=[];f.sort((a,b)=>a.i-b.i).forEach(a=>{if(!u.some(x=>x.v===a.v))u.push(a)});return u.map(x=>x.v)}
-const CK={beach:/pantai|laut|snorkel|selam|diving|beach/,nature:/gunung|alam|danau|hutan|air terjun|trekking|nature/,heritage:/sejarah|budaya|museum|adat|keraton|benteng/,temple:/candi|pura|vihara|masjid|gereja|ibadah/,shopping:/belanja|mall|oleh-oleh/};
-const GEN=new Set('pantai danau pulau taman candi masjid gunung air terjun desa bukit kota pura'.split(' '));
-function byName(s){let best=null,sc=0;D.forEach(d=>{const t=d.name.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>3&&!GEN.has(w));const k=t.filter(w=>s.includes(w)).length;if(k>sc){sc=k;best=d}});return best}
-const mini=d=>`<div class="mc"><b>${d.name}</b> ${bd(d)}<div class="mu">${d.prov} · ${CN[d.cat]} · ${COST[d.cost]}</div><button class="ch" data-act="det" data-id="${d.id}">Detail</button><button class="ch" data-act="add" data-id="${d.id}">+ Rencana</button></div>`;
-const chips=a=>'<div>'+a.map(x=>`<button class="ch" data-act="q" data-q="${x}">${x}</button>`).join('')+'</div>';
-function brain(q){const s=q.toLowerCase(),P=provs(s),c=S.ctx;let cat=Object.keys(CK).find(k=>CK[k].test(s)),max=/murah|hemat|gratis|irit|budget/.test(s)?1:/mewah|premium|luxury/.test(s)?3:undefined;
-if(/halo|hai|hi\b|selamat/.test(s)&&s.length<25)return`Halo! Saya Dayn AI. Saya bisa merekomendasikan tempat, membandingkan transportasi, memberi alternatif saat tempat penuh, dan menyusun itinerary.${chips(['Pantai murah di Bali','Dari Jakarta ke Labuan Bajo','Itinerary 3 hari di Sulawesi','Apa saja paket premium?'])}`;
-if(/premium|paket|langganan|berlangganan|harga paket/.test(s))return`Ada 3 paket: <b>Free</b> (Rp0, 4 tempat, 8 tanya AI), <b>Plus</b> (Rp49rb/bln: rencana & AI tanpa batas, itinerary otomatis, diskon tiket 5%), <b>Pro</b> (Rp99rb/bln: diskon 10%, panduan offline, notifikasi penuh, kurator lokal).<div><button class="ch" data-act="tab" data-t="premium">Buka halaman Premium</button></div>`;
-if(/tiket|kereta|bus\b|pesawat|kapal|naik|transport|berangkat|rute|ke\b.*dari|dari\b.*ke\b/.test(s)&&P.length){const H=p=>RH[p]||p;let o=S.tr.o,d=H(P[0]);if(P.length>1){[o,d]=P.map(H);if(s.indexOf('dari')>s.indexOf(' ke '))[o,d]=[d,o]}if(o===d)return'Asal dan tujuan sama. Coba sebutkan dua kota berbeda.';
-S.tr.o=o;S.tr.d=d;const O=opts(o,d);return`Rute <b>${o} → ${d}</b> (~${Math.round(hav(PV[o],PV[d]))} km):<ul style="padding-left:18px;margin:6px 0">${O.map(x=>`<li>${x.n}: ${rp(x.p)}, ~${Math.round(x.h)} jam</li>`).join('')}</ul>Termurah: <b>${O[0].n}</b>. ${O.length>1?'Tercepat: <b>'+[...O].sort((a,b)=>a.h-b.h)[0].n+'</b>.':''}<div><button class="ch" data-act="tix" data-p="${d}">Buka peta & pesan tiket</button></div>`}
-if(/penuh|ramai|antri|sepi|alternatif|pengganti/.test(s)){const d=byName(s);if(d){const a=alts(d);return`<b>${d.name}</b> saat ini <b>${CR[crowd(d)]}</b>. ${crowd(d)>1?'Alternatif sejenis yang lebih lega:':'Kalau ingin opsi lain yang mirip:'}${a.map(mini).join('')}`}const f=S.plan.map(i=>D[i]).filter(d=>crowd(d)===3);if(f.length)return`Di rencanamu yang penuh: <b>${f.map(d=>d.name).join(', ')}</b>.${f.map(d=>alts(d).slice(0,2).map(a=>`<div class="mc">Ganti ${d.name} → <b>${a.name}</b><br><button class="ch" data-act="swap" data-id="${d.id}" data-to="${a.id}">Ganti sekarang</button></div>`).join('')).join('')}`;return`Sebutkan nama tempatnya, mis. “Candi Borobudur penuh, ada alternatif?”, atau tambahkan tempat ke rencana dulu.`}
-const days=+(s.match(/(\d+)\s*hari/)||[])[1];if(/itinerary|rencana|jadwal|susun/.test(s)&&days){if(T()<1)return`Itinerary ${days} hari adalah fitur <b>Plus</b>. Dayn AI akan memilih tempat per hari dan menghindari yang penuh.<div><button class="ch" data-act="tab" data-t="premium">Lihat paket</button><button class="ch" data-act="demo" data-t="1">Coba akun Demo Plus</button></div>`;const p=gen(P[0],days,cat,max,1);S.ctx={prov:P[0]};S.tab='rencana';R();return`Itinerary ${days} hari${P[0]?' sekitar '+pn(P[0]):''} sudah masuk ke tab Rencana (${p.length} tempat, tanpa yang penuh).${p.slice(0,3).map(mini).join('')}`}
-const d=byName(s);if(d&&!P.length)return`<b>${d.name}</b> (${d.kab}, ${d.prov}): ${d.desc} Biaya ${COST[d.cost]}, keramaian ${CR[crowd(d)]}.${mini(d)}`;
-if(P.length||cat||max!==undefined||/rekomendasi|saran|wisata|tempat|enaknya|ke mana|kemana|yang/.test(s)){const pr=P[0]||c.prov;cat=cat||(P.length||/yang/.test(s)?c.cat:undefined);max=max??c.max;S.ctx={prov:pr,cat,max};let nt='',L=D.filter(x=>pm(x,pr)&&(!cat||x.cat===cat)&&(max===undefined||x.cost<=max));if(!L.length&&max!==undefined){L=D.filter(x=>pm(x,pr)&&(!cat||x.cat===cat));nt=' Tidak ada yang sehemat itu, ini yang paling mendekati.'}if(!L.length){L=D.filter(x=>pm(x,pr));nt=' Kategori itu belum ada di sana, ini pilihan lain.'}L=L.sort((a,b)=>(max!==undefined?a.cost-b.cost:0)||crowd(a)-crowd(b)).slice(0,4);return`${pr?'Di '+pn(pr):'Di seluruh Nusantara'}${cat?' ('+CN[cat].toLowerCase()+')':''}${max!==undefined?', budget hemat':''} saya sarankan:${nt}${L.map(mini).join('')}${chips([pr?'Dari Jakarta ke '+pr:'Pantai murah di Sulawesi','Yang paling murah saja','Itinerary 2 hari'])}`}
-return`Saya belum menangkap itu. Coba tanya: “pantai di Bali”, “dari Surabaya ke Makassar”, “Raja Ampat penuh, ada alternatif?”, atau “itinerary 3 hari di Jawa Tengah”.${chips(['Rekomendasi alam murah','Dari Jakarta ke Medan','Apa saja paket premium?'])}`}
-function ask(q){q=(q||$('#qi').value).trim();if(!q)return;$('#qi').value='';const lim=[3,8,999,999][T()+1];if(S.n>=lim){S.msgs.push({u:1,t:q},{t:`Batas ${lim} pertanyaan untuk ${T()<0?'tamu':'Free'} tercapai. Upgrade ke <b>Plus</b> untuk Dayn AI tanpa batas.<div><button class="ch" data-act="tab" data-t="premium">Lihat paket</button><button class="ch" data-act="demo" data-t="1">Coba Demo Plus</button></div>`});return cr()}S.n++;S.msgs.push({u:1,t:q.replace(/</g,'&lt;')},{t:'<i class="mu">Dayn AI mengetik…</i>'});cr();setTimeout(()=>{S.msgs.pop();S.msgs.push({t:brain(q)});cr()},550)}
-function cr(){$('#ms').innerHTML=S.msgs.map(m=>`<div class="b ${m.u?'u':''}">${m.t}</div>`).join('');$('#ms').scrollTop=1e9;const l=[3,8,999,999][T()+1];$('#qt').textContent=l>99?'tanpa batas':`${Math.max(l-S.n,0)} tanya tersisa`}
-const A={tab:(a)=>{S.tab=a.dataset.t;M('');R();scrollTo(0,0)},det:(a,i)=>{det(i)},add:(a,i)=>addP(i),rm:(a,i)=>{S.plan=S.plan.filter(x=>x!==i);R()},clr:()=>{S.plan=[];R()},
-swap:(a,i)=>{const to=+a.dataset.to,k=S.plan.indexOf(i);if(k>=0)S.plan[k]=to;else S.plan.push(to);S.force.delete(i);toast('Diganti ke '+D[to].name);M('');R()},
-sim:()=>{const t=S.plan.length?D[S.plan.find(i=>crowd(D[i])<3)??S.plan[0]]:D.filter(d=>crowd(d)<3)[5];S.force.add(t.id);toast(t.name+' disimulasikan penuh');R()},full:(a,i)=>{S.force.has(i)?S.force.delete(i):S.force.add(i);det(i);R()},
-close:(a,i,e)=>{if(e.target===a||a.tagName==='BUTTON')M('')},chat:()=>{$('#chat').classList.toggle('on');if(!S.msgs.length){S.msgs.push({t:'Halo! Saya <b>Dayn AI</b>. Tanya rekomendasi, rute & tiket, atau minta alternatif kalau tempat penuh.'+chips(['Pantai murah di Bali','Dari Jakarta ke Labuan Bajo','Raja Ampat penuh, ada alternatif?','Itinerary 3 hari di Sulawesi'])});}cr()},
-ask:()=>ask(),q:a=>ask(a.dataset.q),gen:()=>gen(undefined,3),login:()=>login(),out:()=>{S.user=null;sv();usr();R()},
-dologin:()=>{const n=$('#ln').value.trim()||($('#le').value.split('@')[0])||'Traveler';setU(n,0)},demo:a=>{const t=+a.dataset.t;setU(['Rina','Dimas','Sari'][t],t)},
-up:(a)=>up(+a.dataset.t),setp:a=>setU(S.user.name,+a.dataset.t),lay:a=>{S.tr.lay[a.dataset.k]^=1;R()},trd:a=>{S.tr.d=a.dataset.p;R()},tix:a=>{S.tr.d=a.dataset.p;S.tab='transport';M('');R();scrollTo(0,0)},
-book:(a)=>book(+a.dataset.i),pay:()=>{if(!S.user)return login('Masuk dulu untuk memesan tiket.');const t=S.tr,b=S.bk,m=+$('#bc').value,tot=b.o.p*m*t.pax*(1-b.disc);S.tix.push({o:t.o,d:t.d,n:b.o.n,cls:['','Ekonomi','Bisnis','Eksekutif'][m==1?1:m==1.35?2:3],pax:t.pax,tot,date:$('#bd').value,jam:$('#bj').value,code:'PGI'+hs(t.o+t.d+S.tix.length+Date.now()).toString(36).toUpperCase().slice(0,6)});M('');S.tab='rencana';R();toast('Tiket terbit! Lihat di Tiket saya')}};
-document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;const i=a.dataset.id!==undefined?+a.dataset.id:undefined;A[a.dataset.act]?.(a,i,e)});
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;upd()}});
-document.addEventListener('change',e=>{const i=e.target.id;if(i==='fc'){S.cat=e.target.value;upd()}else if(i==='fp'){S.prov=e.target.value;upd()}else if(i==='to'){S.tr.o=e.target.value;R()}else if(i==='td'){S.tr.d=e.target.value;R()}else if(i==='tp'){S.tr.pax=Math.max(1,+e.target.value||1);R()}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='qi')ask()});
-function R(){$('#nav').innerHTML=[['jelajah','Jelajah'],['rencana','Rencana ('+S.plan.length+')'],['transport','Transportasi'],['premium','Premium']].map(([k,n])=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-t="${k}">${n}</button>`).join('');$('#v').innerHTML=V[S.tab]();$('#v').insertAdjacentHTML('beforeend','<p class="mu" style="text-align:center;margin-top:20px">Prototype: harga, jadwal, keramaian, dan jaringan transportasi adalah data contoh. Status data destinasi: Needs Review.</p>')}
-usr();R();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pigi. — Temukan Cerita di Setiap Perjalanan</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+    <link rel="stylesheet" href="css/style.css" />
+  <script src="js/tailwind-config.js"></script>
+  
+</head>
+<body class="min-h-screen antialiased selection:bg-[#AFC8AD]/50 selection:text-[#1C3124]">
+
+  <!-- Top Minimal Brand Bar -->
+  <header class="sticky top-0 z-30 bg-[#F2F1EB]/90 backdrop-blur-md border-b border-[#AFC8AD]/30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-9 h-9 rounded-2xl bg-[#88AB8E] text-[#F2F1EB] flex items-center justify-center font-editorial font-bold text-lg shadow-sm group-hover:scale-105 transition">p.</span>
+        <div class="text-left">
+          <div class="font-editorial font-bold text-xl leading-none text-[#1C3124] tracking-tight">pigi.</div>
+          <div class="text-[11px] text-[#526058] hidden sm:block">Temukan Cerita di Setiap Perjalanan</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" onclick="openPremiumModal()" id="headerPlanBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124] border border-[#AFC8AD]/60 hover:bg-[#AFC8AD]/40 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#88AB8E]"></i>
+          <span id="headerPlanText">Gratis • Upgrade Premium</span>
+        </button>
+        <button type="button" onclick="openDaynChat()" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#88AB8E] text-white hover:bg-[#76997c] transition shadow-sm">
+          <span>Tanya Dayn AI</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Container (extra bottom padding for floating nav) -->
+  <main id="appMain" class="pb-28">
+
+    <!-- ==================== PAGE: BERANDA (HOME) ==================== -->
+    <section id="view-home" class="view-section">
+      <!-- Hero Section -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
+        <div class="relative rounded-[28px] overflow-hidden shadow-lg bg-[#1C3124] min-h-[460px] sm:min-h-[520px] flex items-end">
+          <!-- Crossfading Hero Images -->
+          <div id="heroSlides" class="absolute inset-0">
+            <img src="images/pigi-img-01.jpg" alt="Pulau Padar Labuan Bajo" class="hero-slide hero-kenburns absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-1000" />
+            <img src="images/pigi-img-02.jpg" alt="Candi Prambanan Yogyakarta" class="hero-slide hero-kenburns absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000" />
+            <img src="images/pigi-img-03.jpg" alt="Taman Sari Yogyakarta" class="hero-slide hero-kenburns absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-1000" />
+          </div>
+          <!-- Warm Editorial Scrim -->
+          <div class="absolute inset-0 bg-gradient-to-t from-[#1C3124]/90 via-[#1C3124]/45 to-[#1C3124]/20"></div>
+
+          <!-- Hero Content -->
+          <div class="relative z-10 w-full p-6 sm:p-10 lg:p-12">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F2F1EB]/90 text-[#1C3124] text-xs font-semibold backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-[#88AB8E]"></span>
+                Teman Perjalanan Digital Indonesia
+              </span>
+              <span id="heroSlideCaption" class="text-xs text-[#EEE7DA]/90 bg-[#1C3124]/50 backdrop-blur-sm px-3 py-1 rounded-full">
+                Pulau Padar, Labuan Bajo — NTT
+              </span>
+            </div>
+
+            <h1 class="font-editorial text-3xl sm:text-5xl font-bold text-[#F2F1EB] leading-tight max-w-2xl">
+              Mau ke mana hari ini?
+            </h1>
+            <p class="mt-2.5 text-sm sm:text-base text-[#EEE7DA]/95 max-w-xl leading-relaxed">
+              Temukan destinasi, pengalaman, dan cerita menarik di seluruh Indonesia. Dari sejarah tersembunyi hingga kuliner lokal terverifikasi.
+            </p>
+
+            <!-- Hero Search Bar -->
+            <form onsubmit="handleHeroSearch(event)" class="mt-6 max-w-2xl flex flex-col sm:flex-row gap-2.5 bg-[#F2F1EB] p-2 rounded-2xl shadow-lg">
+              <div class="flex items-center gap-2.5 flex-1 px-3 py-1.5">
+                <i data-lucide="search" class="w-5 h-5 text-[#88AB8E] shrink-0"></i>
+                <input id="heroSearchInput" type="text" placeholder="Cari kota, destinasi, atau pengalaman..." class="w-full bg-transparent text-sm sm:text-base text-[#1C3124] placeholder-[#526058] focus:outline-none" />
+              </div>
+              <button type="submit" class="px-6 py-3 rounded-xl bg-[#88AB8E] hover:bg-[#76997c] text-white font-semibold text-sm transition flex items-center justify-center gap-2 shrink-0">
+                <span>Mulai Jelajahi</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </form>
+
+            <!-- City-First Quick Chips -->
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="text-xs text-[#EEE7DA]/80 mr-1">Kota populer:</span>
+              <button type="button" onclick="exploreCity('Yogyakarta')" class="px-3 py-1 rounded-full bg-[#F2F1EB]/20 hover:bg-[#88AB8E] text-[#F2F1EB] text-xs font-medium backdrop-blur-sm transition">Yogyakarta</button>
+              <button type="button" onclick="exploreCity('Labuan Bajo')" class="px-3 py-1 rounded-full bg-[#F2F1EB]/20 hover:bg-[#88AB8E] text-[#F2F1EB] text-xs font-medium backdrop-blur-sm transition">Labuan Bajo</button>
+              <button type="button" onclick="exploreCity('Bangli')" class="px-3 py-1 rounded-full bg-[#F2F1EB]/20 hover:bg-[#88AB8E] text-[#F2F1EB] text-xs font-medium backdrop-blur-sm transition">Bali (Bangli)</button>
+              <button type="button" onclick="exploreCity('Bandung')" class="px-3 py-1 rounded-full bg-[#F2F1EB]/20 hover:bg-[#88AB8E] text-[#F2F1EB] text-xs font-medium backdrop-blur-sm transition">Bandung</button>
+              <button type="button" onclick="exploreCity('Jakarta Pusat')" class="px-3 py-1 rounded-full bg-[#F2F1EB]/20 hover:bg-[#88AB8E] text-[#F2F1EB] text-xs font-medium backdrop-blur-sm transition">Jakarta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B. Featured Destinations (Horizontal Scroll) -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-10">
+        <div class="flex items-end justify-between mb-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#88AB8E]">Pilihan Editor</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1C3124]">Destinasi Pilihan</h2>
+          </div>
+          <button type="button" onclick="navigateTo('explore')" class="text-sm font-semibold text-[#88AB8E] hover:text-[#1C3124] flex items-center gap-1 transition">
+            <span>Lihat semua</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="homeFeaturedRow" class="flex gap-4 overflow-x-auto no-scrollbar pb-3 snap-x snap-mandatory"></div>
+      </div>
+
+      <!-- C. Explore by Category (All 10 Categories) -->
+      <div class="bg-[#EEE7DA] mt-10 py-10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="mb-5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#88AB8E]">Sesuai Gayamu</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1C3124]">Jelajahi Berdasarkan Kategori</h2>
+          </div>
+          <div id="homeCategoryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- D. Trending Destinations -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-10">
+        <div class="flex items-end justify-between mb-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#88AB8E]">Lagi Ramai Dibahas</p>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1C3124]">Destinasi Populer</h2>
+          </div>
+          <button type="button" onclick="navigateTo('planner')" class="text-sm font-semibold text-[#88AB8E] hover:text-[#1C3124] flex items-center gap-1 transition">
+            <span>Buat Rencana</span>
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="homeTrendingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- E. Discover Something Unique -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-12">
+        <div class="rounded-[26px] bg-[#EEE7DA] border border-[#AFC8AD]/50 p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-[#AFC8AD]/60 text-[#1C3124] text-xs font-semibold mb-2">Pengalaman Lokal Unik</span>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1C3124]">Temukan Sesuatu yang Unik</h2>
+              <p class="text-sm text-[#526058] mt-1">Tradisi hidup, permata tersembunyi, dan kisah budaya autentik dari berbagai daerah.</p>
+            </div>
+            <button type="button" onclick="exploreCategory('Unique Local Experiences')" class="px-4 py-2 rounded-xl bg-[#88AB8E] text-white text-xs font-semibold hover:bg-[#76997c] transition self-start">
+              Lihat Pengalaman Unik
+            </button>
+          </div>
+          <div id="homeUniqueGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- E2. Peta Nusantara & Transportasi Preview -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-12">
+        <div class="rounded-[28px] bg-[#1C3124] text-[#F2F1EB] p-6 sm:p-9 relative overflow-hidden shadow-lg border border-[#88AB8E]/30">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#88AB8E]/25 text-[#AFC8AD] text-xs font-semibold">
+                <i data-lucide="globe" class="w-3.5 h-3.5"></i> Peta Interaktif 38 Provinsi Indonesia
+              </span>
+              <h2 class="font-editorial text-2xl sm:text-3xl font-bold leading-tight">
+                Peta Seluruh Daerah Nusantara &amp; Jalur Transportasi
+              </h2>
+              <p class="text-sm text-[#EEE7DA]/90 leading-relaxed max-w-xl">
+                Jelajahi 124 destinasi terkurasi dari Sabang hingga Merauke lengkap dengan titik koordinat asli, kode bandara utama, rute udara/darat/laut, serta opsi alternatif otomatis ke Tiket.com &amp; Traveloka bila kuota penuh.
+              </p>
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button type="button" onclick="navigateTo('map')" class="px-5 py-3 rounded-xl bg-[#88AB8E] hover:bg-[#76997c] text-white font-semibold text-sm shadow transition inline-flex items-center gap-2">
+                  <i data-lucide="map-pinned" class="w-4 h-4"></i>
+                  <span>Buka Peta Nusantara</span>
+                </button>
+                <button type="button" onclick="openFallbackModal({ name: 'Destinasi & Transportasi Populer', city: 'Indonesia', type: 'both', reason: 'Cek ketersediaan alternatif di platform mitra resmi' })" class="px-5 py-3 rounded-xl bg-[#F2F1EB]/10 hover:bg-[#F2F1EB]/20 text-[#F2F1EB] font-semibold text-sm border border-[#AFC8AD]/40 transition inline-flex items-center gap-2">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span>Opsi Jika Penuh (Tiket.com / Traveloka)</span>
+                </button>
+              </div>
+            </div>
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+              <div class="bg-[#F2F1EB]/10 rounded-2xl p-4 border border-[#AFC8AD]/20">
+                <div class="font-editorial text-2xl font-bold text-[#AFC8AD]">38</div>
+                <div class="text-xs text-[#EEE7DA] mt-0.5">Provinsi Terpetakan</div>
+              </div>
+              <div class="bg-[#F2F1EB]/10 rounded-2xl p-4 border border-[#AFC8AD]/20">
+                <div class="font-editorial text-2xl font-bold text-[#AFC8AD]">124</div>
+                <div class="text-xs text-[#EEE7DA] mt-0.5">Destinasi Nusantara</div>
+              </div>
+              <div class="bg-[#F2F1EB]/10 rounded-2xl p-4 border border-[#AFC8AD]/20">
+                <div class="font-editorial text-2xl font-bold text-[#AFC8AD]">38+</div>
+                <div class="text-xs text-[#EEE7DA] mt-0.5">Bandara &amp; Hub Lokal</div>
+              </div>
+              <div class="bg-[#F2F1EB]/10 rounded-2xl p-4 border border-[#AFC8AD]/20">
+                <div class="font-editorial text-2xl font-bold text-[#AFC8AD]">4+</div>
+                <div class="text-xs text-[#EEE7DA] mt-0.5">Mitra Fallback Booking</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- F. Meet Dayn AI -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-12">
+        <div class="rounded-[28px] bg-gradient-to-br from-[#88AB8E]/20 via-[#EEE7DA] to-[#AFC8AD]/30 border border-[#88AB8E]/30 p-6 sm:p-10 flex flex-col md:flex-row items-center gap-8">
+          <div class="relative shrink-0 flex flex-col items-center">
+            <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-[#F2F1EB] p-2 shadow-md border-4 border-[#AFC8AD]/60 overflow-hidden flex items-center justify-center">
+              <img id="homeDaynImg" src="images/pigi-img-04.jpg" alt="Dayn AI Maskot Komodo NTT" class="w-full h-full object-cover rounded-full dayn-anim-greeting" />
+            </div>
+            <div class="mt-3 flex flex-wrap justify-center gap-1.5">
+              <button type="button" onclick="setHomeDaynState('idle', this)" class="dayn-state-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F2F1EB] text-[#1C3124] border border-[#AFC8AD]">Siaga</button>
+              <button type="button" onclick="setHomeDaynState('greeting', this)" class="dayn-state-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#88AB8E] text-white">Menyapa</button>
+              <button type="button" onclick="setHomeDaynState('thinking', this)" class="dayn-state-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F2F1EB] text-[#1C3124] border border-[#AFC8AD]">Berpikir</button>
+              <button type="button" onclick="setHomeDaynState('happy', this)" class="dayn-state-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F2F1EB] text-[#1C3124] border border-[#AFC8AD]">Senang</button>
+            </div>
+          </div>
+
+          <div class="flex-1 text-center md:text-left">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#88AB8E] text-white text-xs font-semibold">
+              <i data-lucide="bot" class="w-3.5 h-3.5"></i> Asisten Perjalanan Pribadi
+            </span>
+            <h2 class="font-editorial text-2xl sm:text-4xl font-bold text-[#1C3124] mt-3">
+              Kenalan dengan Dayn AI
+            </h2>
+            <p class="mt-3 text-sm sm:text-base text-[#2C3531] leading-relaxed max-w-xl">
+              Terinspirasi dari Komodo kebanggaan Nusa Tenggara Timur lengkap dengan balutan tenun ikat tradisional, Dayn siap membantumu mencari destinasi, menghitung estimasi budget, menyusun itinerary, hingga memberi tahu etika lokal sebelum berangkat.
+            </p>
+            <div class="mt-5 flex flex-wrap justify-center md:justify-start gap-3">
+              <button type="button" onclick="openDaynChat()" class="px-6 py-3 rounded-xl bg-[#88AB8E] hover:bg-[#76997c] text-white font-semibold text-sm shadow-sm transition flex items-center gap-2">
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                <span>Kenalan dengan Dayn</span>
+              </button>
+              <button type="button" onclick="openDaynWithPrompt('Buatkan itinerary 3 hari.')" class="px-5 py-3 rounded-xl bg-[#F2F1EB] hover:bg-[#AFC8AD]/30 text-[#1C3124] font-semibold text-sm border border-[#AFC8AD] transition">
+                Coba Minta Itinerary
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- G. Testimoni Pengguna -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-14 pb-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEE7DA] text-[#1C3124] text-xs font-semibold border border-[#AFC8AD]/60">
+              <i data-lucide="star" class="w-3.5 h-3.5 text-[#88AB8E] fill-[#88AB8E]"></i> 4.9 / 5.0 • 1.240+ Wisatawan Terbantu
+            </span>
+            <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1C3124] mt-2">Kata Mereka Tentang PIGI</h2>
+            <p class="text-sm text-[#526058] mt-1">Cerita nyata pelancong Indonesia yang merencanakan rute, cek kuota, hingga dibantu Dayn AI.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="testimonialFilterBar" class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setTestimonialFilter('all', this)" class="testi-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#88AB8E] text-white">Semua</button>
+              <button type="button" onclick="setTestimonialFilter('Solo Traveler', this)" class="testi-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Solo Traveler</button>
+              <button type="button" onclick="setTestimonialFilter('Keluarga', this)" class="testi-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Keluarga</button>
+              <button type="button" onclick="setTestimonialFilter('Backpacker', this)" class="testi-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Backpacker</button>
+            </div>
+            <button type="button" onclick="toggleTestimonialForm()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C3124] text-[#F2F1EB] hover:bg-[#2C3531] transition inline-flex items-center gap-1.5">
+              <i data-lucide="pen-line" class="w-3.5 h-3.5"></i> Tulis Testimoni
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Add Testimonial Form -->
+        <form id="testimonialForm" onsubmit="submitTestimonial(event)" class="hidden mb-6 bg-[#EEE7DA] rounded-2xl p-5 border border-[#AFC8AD] space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-editorial font-bold text-base text-[#1C3124]">Bagikan Pengalaman Perjalananmu</h3>
+            <button type="button" onclick="toggleTestimonialForm()" class="text-xs text-[#526058] hover:text-[#1C3124]">Tutup</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="testiName" type="text" required placeholder="Nama kamu (mis. Raka Pratama)" class="px-3.5 py-2.5 rounded-xl bg-[#F2F1EB] border border-[#AFC8AD]/60 text-xs text-[#1C3124] focus:outline-none" />
+            <input id="testiDest" type="text" required placeholder="Destinasi (mis. Labuan Bajo)" class="px-3.5 py-2.5 rounded-xl bg-[#F2F1EB] border border-[#AFC8AD]/60 text-xs text-[#1C3124] focus:outline-none" />
+            <select id="testiType" class="px-3.5 py-2.5 rounded-xl bg-[#F2F1EB] border border-[#AFC8AD]/60 text-xs text-[#1C3124] focus:outline-none">
+              <option value="Solo Traveler">Solo Traveler</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Backpacker">Backpacker</option>
+            </select>
+          </div>
+          <textarea id="testiText" rows="2" required placeholder="Ceritakan pengalamanmu memakai Peta Nusantara, Dayn AI, atau fitur alternatif..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F1EB] border border-[#AFC8AD]/60 text-xs text-[#1C3124] focus:outline-none"></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#88AB8E] hover:bg-[#76997c] text-white text-xs font-semibold transition">Kirim Testimoni</button>
+          </div>
+        </form>
+
+        <div id="testimonialsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: JELAJAHI (EXPLORE) ==================== -->
+    <section id="view-explore" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#88AB8E]">Eksplorasi City-First Indonesia</p>
+          <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1C3124]">Jelajahi Destinasi & Lokal</h1>
+          <p class="text-sm text-[#526058] mt-1">Pilih kota atau kabupaten langsung, filter sesuai minat, atau telusuri direktori bisnis lokal.</p>
+        </div>
+
+        <!-- Sub-mode toggle: Destinasi vs Direktori Bisnis -->
+        <div class="inline-flex p-1 rounded-2xl bg-[#EEE7DA] border border-[#AFC8AD]/50 self-start">
+          <button type="button" id="subtab-destinasi" onclick="setExploreMode('destinasi')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#88AB8E] text-white transition">Destinasi Wisata</button>
+          <button type="button" id="subtab-direktori" onclick="setExploreMode('direktori')" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#1C3124] transition">Direktori Bisnis & Jasa</button>
+        </div>
+      </div>
+
+      <!-- Mode: Destinasi -->
+      <div id="exploreDestinasiWrap">
+        <!-- Geographic City-First Selector -->
+        <div class="mb-5">
+          <div class="text-xs font-semibold text-[#526058] mb-2">Indonesia → Pilih Kota / Kabupaten:</div>
+          <div id="cityChipBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- City Banner (shown when a specific city is selected) -->
+        <div id="cityInfoBanner" class="hidden mb-6 rounded-2xl bg-[#EEE7DA] border border-[#AFC8AD]/60 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div id="cityBannerProv" class="text-xs font-semibold text-[#88AB8E] uppercase"></div>
+            <h2 id="cityBannerTitle" class="font-editorial text-2xl font-bold text-[#1C3124]"></h2>
+            <p id="cityBannerDesc" class="text-sm text-[#2C3531] mt-1"></p>
+          </div>
+          <button type="button" onclick="openCityPlanner()" class="px-4 py-2.5 rounded-xl bg-[#88AB8E] text-white text-xs font-semibold hover:bg-[#76997c] transition shrink-0">
+            Rencanakan Trip ke Kota Ini
+          </button>
+        </div>
+
+        <!-- Search & Filter Panel -->
+        <div class="bg-[#EEE7DA]/80 rounded-2xl p-4 mb-6 border border-[#AFC8AD]/40 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="lg:col-span-2 flex items-center gap-2 bg-[#F2F1EB] px-3.5 py-2.5 rounded-xl border border-[#AFC8AD]/50">
+              <i data-lucide="search" class="w-4 h-4 text-[#88AB8E]"></i>
+              <input id="exploreSearchInput" type="text" oninput="renderExplore()" placeholder="Cari nama tempat, kota, aktivitas..." class="w-full bg-transparent text-sm text-[#1C3124] focus:outline-none" />
+            </div>
+            <select id="filterProvince" onchange="renderExplore()" class="bg-[#F2F1EB] px-3 py-2.5 rounded-xl border border-[#AFC8AD]/50 text-sm text-[#1C3124] focus:outline-none">
+              <option value="all">Semua Provinsi</option>
+            </select>
+            <select id="filterBudget" onchange="renderExplore()" class="bg-[#F2F1EB] px-3 py-2.5 rounded-xl border border-[#AFC8AD]/50 text-sm text-[#1C3124] focus:outline-none">
+              <option value="all">Semua Anggaran</option>
+              <option value="free_low">Gratis / &le; Rp25.000</option>
+              <option value="mid">Rp25.001 – Rp75.000</option>
+              <option value="high">&gt; Rp75.000</option>
+            </select>
+            <select id="filterSort" onchange="renderExplore()" class="bg-[#F2F1EB] px-3 py-2.5 rounded-xl border border-[#AFC8AD]/50 text-sm text-[#1C3124] focus:outline-none">
+              <option value="popular">Urutkan: Terpopuler</option>
+              <option value="az">Urutkan: A – Z</option>
+              <option value="budget_asc">Harga Tiket Terendah</option>
+            </select>
+          </div>
+
+          <!-- Secondary Filters: Travel Type & Best Time -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <select id="filterTravelType" onchange="renderExplore()" class="bg-[#F2F1EB] px-3 py-1.5 rounded-full border border-[#AFC8AD]/60 text-xs font-medium text-[#1C3124]">
+              <option value="all">Tipe Wisata: Semua</option>
+              <option value="Solo">Solo Traveler</option>
+              <option value="Keluarga">Keluarga</option>
+              <option value="Pasangan">Pasangan</option>
+              <option value="Backpacker">Mahasiswa / Budget</option>
+            </select>
+            <select id="filterBestTime" onchange="renderExplore()" class="bg-[#F2F1EB] px-3 py-1.5 rounded-full border border-[#AFC8AD]/60 text-xs font-medium text-[#1C3124]">
+              <option value="all">Waktu Kunjungan: Semua</option>
+              <option value="Pagi">Pagi</option>
+              <option value="Siang">Siang</option>
+              <option value="Sore">Sore</option>
+              <option value="Malam">Malam</option>
+            </select>
+            <button type="button" onclick="resetExploreFilters()" class="px-3 py-1.5 rounded-full text-xs font-semibold text-[#88AB8E] hover:bg-[#F2F1EB] transition">
+              Reset Filter
+            </button>
+          </div>
+
+          <!-- Category Pills -->
+          <div id="exploreCategoryPills" class="flex gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+        </div>
+
+        <div id="exploreCountLabel" class="text-xs font-medium text-[#526058] mb-3"></div>
+        <div id="exploreGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Mode: Direktori Bisnis & Layanan Lokal -->
+      <div id="exploreDirektoriWrap" class="hidden">
+        <div class="flex flex-wrap gap-2 mb-5">
+          <button type="button" onclick="setDirectoryFilter('all', this)" class="dir-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#88AB8E] text-white">Semua Layanan</button>
+          <button type="button" onclick="setDirectoryFilter('Akomodasi', this)" class="dir-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Akomodasi</button>
+          <button type="button" onclick="setDirectoryFilter('Kuliner & F&B', this)" class="dir-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Kuliner & F&B</button>
+          <button type="button" onclick="setDirectoryFilter('Transportasi', this)" class="dir-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Transportasi</button>
+          <button type="button" onclick="setDirectoryFilter('Pengalaman Unik', this)" class="dir-filter-btn px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Pengalaman Unik</button>
+        </div>
+        <div class="mb-4 p-3.5 rounded-xl bg-[#EEE7DA] border border-[#AFC8AD]/50 text-xs text-[#2C3531] flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-[#88AB8E] shrink-0"></i>
+          <span>PIGI membedakan rekomendasi editorial terverifikasi dan listing sponsor. Tautan eksternal mengarah ke Google Maps atau situs resmi usaha terkait.</span>
+        </div>
+        <div id="directoryGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: TERSIMPAN (SAVED) ==================== -->
+    <section id="view-saved" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#88AB8E]">Koleksi Pribadimu</p>
+          <h1 class="font-editorial text-3xl font-bold text-[#1C3124]">Destinasi Tersimpan</h1>
+          <p class="text-sm text-[#526058] mt-1">Simpan tempat favoritmu untuk dimasukkan ke rencana perjalanan kapan saja.</p>
+        </div>
+        <span id="savedCountBadge" class="px-3.5 py-1.5 rounded-full bg-[#EEE7DA] text-xs font-semibold text-[#1C3124] self-start"></span>
+      </div>
+      <div id="savedGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== PAGE: PERJALANAN (TRAVEL PLANNER) ==================== -->
+    <section id="view-planner" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+      <div class="mb-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#88AB8E]">Smart Travel Planner</p>
+        <h1 class="font-editorial text-3xl sm:text-4xl font-bold text-[#1C3124]">Rencanakan Perjalananmu</h1>
+        <p class="text-sm text-[#526058] mt-1">Susun itinerary harian, hitung estimasi biaya transparan, dan periksa kelayakan jam buka secara otomatis.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Planner Input Form -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-[#EEE7DA] rounded-2xl p-5 border border-[#AFC8AD]/50 space-y-4">
+            <h2 class="font-editorial text-xl font-bold text-[#1C3124]">Preferensi Perjalanan</h2>
+            <div>
+              <label class="block text-xs font-semibold text-[#526058] mb-1">Kota Tujuan</label>
+              <select id="planCity" class="w-full bg-[#F2F1EB] px-3.5 py-2.5 rounded-xl border border-[#AFC8AD]/60 text-sm text-[#1C3124]">
+                <option value="Yogyakarta">Yogyakarta</option>
+                <option value="Labuan Bajo">Labuan Bajo (NTT)</option>
+                <option value="Bangli">Bali (Bangli)</option>
+                <option value="Bandung">Bandung</option>
+                <option value="Jakarta Pusat">Jakarta Pusat</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#526058] mb-1">Tanggal Mulai</label>
+                <input id="planDate" type="date" value="2026-12-14" class="w-full bg-[#F2F1EB] px-3 py-2 rounded-xl border border-[#AFC8AD]/60 text-sm text-[#1C3124]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#526058] mb-1">Durasi (Hari)</label>
+                <select id="planDays" class="w-full bg-[#F2F1EB] px-3 py-2.5 rounded-xl border border-[#AFC8AD]/60 text-sm text-[#1C3124]">
+                  <option value="1">1 Hari</option>
+                  <option value="2" selected>2 Hari</option>
+                  <option value="3">3 Hari</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#526058] mb-1">Jumlah Wisatawan</label>
+                <input id="planTravelers" type="number" min="1" max="20" value="2" class="w-full bg-[#F2F1EB] px-3 py-2 rounded-xl border border-[#AFC8AD]/60 text-sm text-[#1C3124]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#526058] mb-1">Anggaran (Rp)</label>
+                <input id="planBudget" type="number" step="50000" value="1500000" class="w-full bg-[#F2F1EB] px-3 py-2 rounded-xl border border-[#AFC8AD]/60 text-sm text-[#1C3124]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[#526058] mb-1">Gaya Perjalanan</label>
+                <select id="planPace" class="w-full bg-[#F2F1EB] px-3 py-2.5 rounded-xl border border-[#AFC8AD]/60 text-sm text-[#1C3124]">
+                  <option value="santai">Santai (1-2 tempat/hari)</option>
+                  <option value="sedang" selected>Sedang (2-3 tempat/hari)</option>
+                  <option value="padat">Padat (3+ tempat/hari)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#526058] mb-1">Transportasi</label>
+                <select id="planTransport" class="w-full bg-[#F2F1EB] px-3 py-2.5 rounded-xl border border-[#AFC8AD]/60 text-sm text-[#1C3124]">
+                  <option value="Motor/Mobil Sewa">Motor / Mobil Sewa</option>
+                  <option value="Transportasi Umum">Transportasi Umum</option>
+                  <option value="Ojek/Taksi Daring">Ojek / Taksi Daring</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" onclick="generateItinerary()" class="w-full py-3 rounded-xl bg-[#88AB8E] hover:bg-[#76997c] text-white font-semibold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span>Susun Itinerary Otomatis</span>
+            </button>
+          </div>
+
+          <!-- Smart Cost Calculator & Feasibility Card -->
+          <div id="plannerSummaryBox" class="bg-[#F2F1EB] rounded-2xl p-5 border border-[#AFC8AD]/60 space-y-4"></div>
+        </div>
+
+        <!-- Generated Day-by-Day Itinerary -->
+        <div class="lg:col-span-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-[#EEE7DA]/70 p-4 rounded-2xl border border-[#AFC8AD]/40">
+            <div>
+              <h2 class="font-editorial text-xl font-bold text-[#1C3124]" id="itineraryHeaderTitle">Rencana Perjalanan</h2>
+              <p class="text-xs text-[#526058]" id="itineraryHeaderSub"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="saveCurrentTrip()" class="px-3.5 py-2 rounded-xl bg-[#88AB8E] text-white text-xs font-semibold hover:bg-[#76997c] transition flex items-center gap-1.5">
+                <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i>
+                <span>Simpan Trip</span>
+              </button>
+              <button type="button" onclick="shareItinerary()" class="px-3.5 py-2 rounded-xl bg-[#F2F1EB] text-[#1C3124] border border-[#AFC8AD] text-xs font-semibold hover:bg-[#AFC8AD]/30 transition flex items-center gap-1.5">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                <span>Bagikan</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="itineraryDaysContainer" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: PROFIL, PREMIUM & ADMIN ==================== -->
+    <section id="view-profile" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#88AB8E]">Akun & Pengaturan</p>
+          <h1 class="font-editorial text-3xl font-bold text-[#1C3124]">Profil Wisatawan</h1>
+        </div>
+        <div class="inline-flex p-1 rounded-2xl bg-[#EEE7DA] border border-[#AFC8AD]/50">
+          <button type="button" id="profTab-akun" onclick="setProfileTab('akun')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#88AB8E] text-white">Akun & Preferensi</button>
+          <button type="button" id="profTab-admin" onclick="setProfileTab('admin')" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#1C3124]">Admin CMS</button>
+        </div>
+      </div>
+
+      <!-- Profile Subview: Akun -->
+      <div id="profileAkunWrap" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Account Card -->
+          <div class="bg-[#EEE7DA] rounded-2xl p-6 border border-[#AFC8AD]/60">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-[#88AB8E] text-white flex items-center justify-center font-editorial font-bold text-2xl">
+                <span id="userAvatarInitial">A</span>
+              </div>
+              <div>
+                <h2 id="userDisplayName" class="font-editorial text-xl font-bold text-[#1C3124]">Wisatawan Tamu (Demo)</h2>
+                <p id="userEmailText" class="text-xs text-[#526058]">tamu@pigi.id • Mode Simulasi</p>
+                <span id="userPlanPill" class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F2F1EB] text-[#1C3124]">Paket Gratis</span>
+              </div>
+            </div>
+            <div class="mt-5 grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="openAuthModal()" class="py-2.5 px-3 rounded-xl bg-[#88AB8E] text-white text-xs font-semibold hover:bg-[#76997c] transition">Masuk / Daftar</button>
+              <button type="button" onclick="openPremiumModal()" class="py-2.5 px-3 rounded-xl bg-[#F2F1EB] text-[#1C3124] border border-[#AFC8AD] text-xs font-semibold hover:bg-[#AFC8AD]/30 transition">Kelola Premium</button>
+            </div>
+          </div>
+
+          <!-- Travel Preferences -->
+          <div class="bg-[#F2F1EB] rounded-2xl p-6 border border-[#AFC8AD]/60 space-y-3">
+            <h3 class="font-editorial text-lg font-bold text-[#1C3124]">Preferensi Perjalanan</h3>
+            <p class="text-xs text-[#526058]">Dipakai untuk mempersonalisasi rekomendasi destinasi & Dayn AI. Kamu bebas mengubah atau menghapus kapan saja.</p>
+            <div id="prefChips" class="flex flex-wrap gap-2"></div>
+            <button type="button" onclick="clearPreferences()" class="text-xs font-semibold text-[#88AB8E] hover:underline">Reset semua preferensi</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Saved Trips History -->
+          <div class="bg-[#EEE7DA]/70 rounded-2xl p-6 border border-[#AFC8AD]/50">
+            <h3 class="font-editorial text-xl font-bold text-[#1C3124] mb-3">Riwayat & Rencana Tersimpan</h3>
+            <div id="savedTripsList" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Subview: Admin CMS -->
+      <div id="profileAdminWrap" class="hidden space-y-6">
+        <div class="bg-[#EEE7DA] rounded-2xl p-5 border border-[#AFC8AD]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-editorial text-xl font-bold text-[#1C3124]">Dashboard Admin & Manajemen Konten</h2>
+            <p class="text-xs text-[#526058]">Kelola data destinasi terverifikasi, sumber data, tanggal verifikasi, serta laporan koreksi dari pengguna.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#88AB8E] text-white text-xs font-semibold self-start">Mode Demo Admin</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Add Destination Form -->
+          <form onsubmit="adminAddDestination(event)" class="lg:col-span-5 bg-[#F2F1EB] rounded-2xl p-5 border border-[#AFC8AD]/60 space-y-3">
+            <h3 class="font-editorial text-lg font-bold text-[#1C3124]">Tambah Destinasi Baru</h3>
+            <input id="admName" required type="text" placeholder="Nama destinasi (cth. Pantai Pink)" class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA]/60 border border-[#AFC8AD]/60 text-sm" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="admCity" required type="text" placeholder="Kota/Kabupaten" class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA]/60 border border-[#AFC8AD]/60 text-sm" />
+              <input id="admProv" required type="text" placeholder="Provinsi" class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA]/60 border border-[#AFC8AD]/60 text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="admPrice" type="number" placeholder="Harga Tiket (Rp)" class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA]/60 border border-[#AFC8AD]/60 text-sm" />
+              <input id="admHours" type="text" placeholder="Jam Buka (cth. 08.00-17.00)" class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA]/60 border border-[#AFC8AD]/60 text-sm" />
+            </div>
+            <input id="admSource" required type="text" placeholder="Sumber Verifikasi (cth. Dinas Pariwisata)" class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA]/60 border border-[#AFC8AD]/60 text-sm" />
+            <textarea id="admDesc" rows="2" placeholder="Deskripsi singkat terverifikasi..." class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA]/60 border border-[#AFC8AD]/60 text-sm"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#88AB8E] text-white text-xs font-semibold hover:bg-[#76997c] transition">Simpan & Publikasikan</button>
+          </form>
+
+          <!-- Database & Reports -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="bg-[#F2F1EB] rounded-2xl p-5 border border-[#AFC8AD]/60">
+              <h3 class="font-editorial text-lg font-bold text-[#1C3124] mb-3">Status Verifikasi Destinasi (<span id="adminDestCount">0</span>)</h3>
+              <div id="adminDestTable" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+            </div>
+            <div class="bg-[#F2F1EB] rounded-2xl p-5 border border-[#AFC8AD]/60">
+              <h3 class="font-editorial text-lg font-bold text-[#1C3124] mb-2">Laporan Informasi Keliru</h3>
+              <div id="adminReportsList" class="space-y-2 text-xs text-[#526058]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+    <!-- ==================== PAGE: PETA NUSANTARA (ALL REGIONS & TRANSPORT) ==================== -->
+    <section id="view-map" class="view-section hidden max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#88AB8E]/20 text-[#1C3124] text-xs font-semibold">
+            <i data-lucide="compass" class="w-3.5 h-3.5 text-[#88AB8E]"></i> Data Terintegrasi 38 Provinsi • 124 Destinasi
+          </span>
+          <h1 class="font-editorial text-2xl sm:text-4xl font-bold text-[#1C3124] mt-2">Peta Nusantara &amp; Transportasi</h1>
+          <p class="text-sm text-[#526058] mt-1">Klik provinsi atau pin destinasi untuk melihat bandara hub, rute transportasi darat/laut, serta opsi fallback jika penuh.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="simFullToggleBtn" onclick="toggleSimulateFull()" class="px-4 py-2 rounded-xl border border-[#AFC8AD] bg-[#EEE7DA] text-[#1C3124] text-xs font-semibold hover:bg-[#AFC8AD]/40 transition inline-flex items-center gap-1.5">
+            <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600"></i>
+            <span id="simFullToggleLabel">Mode Simulasi Penuh: OFF</span>
+          </button>
+          <button type="button" onclick="openDaynWithPrompt('Rekomendasikan rute transportasi terbaik antar pulau di Indonesia')" class="px-4 py-2 rounded-xl bg-[#88AB8E] text-white text-xs font-semibold hover:bg-[#76997c] transition inline-flex items-center gap-1.5">
+            <i data-lucide="bot" class="w-3.5 h-3.5"></i> Tanya Rute ke Dayn AI
+          </button>
+        </div>
+      </div>
+
+      <!-- Region Quick-Jump Pills -->
+      <div id="mapRegionPills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" onclick="selectMapRegion('all', this)" class="map-reg-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-[#88AB8E] text-white">Semua Wilayah (38 Prov)</button>
+        <button type="button" onclick="selectMapRegion('Sumatra', this)" class="map-reg-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Sumatra</button>
+        <button type="button" onclick="selectMapRegion('Jawa', this)" class="map-reg-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Jawa</button>
+        <button type="button" onclick="selectMapRegion('Bali & Nusa Tenggara', this)" class="map-reg-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Bali &amp; Nusa Tenggara</button>
+        <button type="button" onclick="selectMapRegion('Kalimantan', this)" class="map-reg-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Kalimantan</button>
+        <button type="button" onclick="selectMapRegion('Sulawesi', this)" class="map-reg-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Sulawesi</button>
+        <button type="button" onclick="selectMapRegion('Maluku & Papua', this)" class="map-reg-btn shrink-0 px-4 py-2 rounded-full text-xs font-semibold bg-[#EEE7DA] text-[#1C3124]">Maluku &amp; Papua</button>
+      </div>
+
+      <!-- Map Filters & Transport Layer Toggles -->
+      <div class="bg-[#EEE7DA] rounded-2xl p-4 border border-[#AFC8AD]/50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
+        <input id="mapSearchInput" type="text" oninput="renderNusantaraMap()" placeholder="Cari destinasi, kota, atau bandara..." class="px-3.5 py-2.5 rounded-xl bg-[#F2F1EB] border border-[#AFC8AD]/60 text-xs text-[#1C3124] focus:outline-none" />
+        <select id="mapProvinceSelect" onchange="onMapProvinceChange()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F1EB] border border-[#AFC8AD]/60 text-xs text-[#1C3124] focus:outline-none">
+          <option value="all">Semua Provinsi (38)</option>
+        </select>
+        <select id="mapCategorySelect" onchange="renderNusantaraMap()" class="px-3.5 py-2.5 rounded-xl bg-[#F2F1EB] border border-[#AFC8AD]/60 text-xs text-[#1C3124] focus:outline-none">
+          <option value="all">Semua Kategori</option>
+          <option value="nature">Wisata Alam (Nature)</option>
+          <option value="heritage">Budaya &amp; Sejarah (Heritage)</option>
+          <option value="beach">Pantai &amp; Laut (Beach)</option>
+          <option value="temple">Candi &amp; Religi (Temple)</option>
+          <option value="shopping">Belanja &amp; Kota (Shopping)</option>
+        </select>
+        <label class="flex items-center gap-2 text-xs font-medium text-[#1C3124] bg-[#F2F1EB] px-3 py-2.5 rounded-xl border border-[#AFC8AD]/60 cursor-pointer">
+          <input id="layerFlightCheck" type="checkbox" checked onchange="renderNusantaraMap()" class="accent-[#88AB8E]" />
+          <span>✈️ Koridor Udara</span>
+        </label>
+        <label class="flex items-center gap-2 text-xs font-medium text-[#1C3124] bg-[#F2F1EB] px-3 py-2.5 rounded-xl border border-[#AFC8AD]/60 cursor-pointer">
+          <input id="layerLandSeaCheck" type="checkbox" checked onchange="renderNusantaraMap()" class="accent-[#88AB8E]" />
+          <span>🚆⛴️ Rute Darat &amp; Laut</span>
+        </label>
+      </div>
+
+      <!-- Main Map + Transport Info Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-8 bg-[#EEE7DA] rounded-[24px] p-2 border border-[#AFC8AD]/60 shadow-sm relative">
+          <div id="nusantaraMap" style="height: 480px; width: 100%;" class="rounded-[18px] overflow-hidden bg-[#dfe8e1]"></div>
+          <div class="mt-2 px-2 pb-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#526058]">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#1C3124] inline-block"></span> Pin Destinasi</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> Kuota Terbatas</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span> Penuh (Fallback Aktif)</span>
+            </div>
+            <span id="mapCounterLabel" class="font-semibold text-[#1C3124]">Menampilkan 124 destinasi</span>
+          </div>
+        </div>
+
+        <!-- Selected Region & Transport Panel -->
+        <div id="mapTransportPanel" class="lg:col-span-4 bg-[#F2F1EB] rounded-[24px] p-5 border border-[#AFC8AD]/60 shadow-sm flex flex-col justify-between space-y-4">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Filtered Nusantara Destination Cards -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-editorial text-xl font-bold text-[#1C3124]">Daftar Destinasi &amp; Akses Transportasi</h2>
+          <span id="mapListCount" class="text-xs text-[#526058] font-medium"></span>
+        </div>
+        <div id="mapDestGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  <!-- ==================== FLOATING BOTTOM NAVIGATION ==================== -->
+  <nav aria-label="Navigasi Utama" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[96%] max-w-lg bg-[#F2F1EB]/95 backdrop-blur-md border border-[#AFC8AD]/60 rounded-full shadow-xl px-2 py-1.5 flex items-center justify-between">
+    <button type="button" onclick="navigateTo('home')" data-nav="home" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition text-[#1C3124]">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Beranda</span>
+    </button>
+    <button type="button" onclick="navigateTo('explore')" data-nav="explore" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition text-[#526058]">
+      <i data-lucide="compass" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Jelajahi</span>
+    </button>
+    <button type="button" onclick="navigateTo('map')" data-nav="map" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition text-[#526058]">
+      <i data-lucide="map-pinned" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Peta</span>
+    </button>
+    <button type="button" onclick="navigateTo('saved')" data-nav="saved" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition text-[#526058]">
+      <i data-lucide="heart" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Tersimpan</span>
+    </button>
+    <button type="button" onclick="navigateTo('planner')" data-nav="planner" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition text-[#526058]">
+      <i data-lucide="map" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Perjalanan</span>
+    </button>
+    <button type="button" onclick="navigateTo('profile')" data-nav="profile" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-full transition text-[#526058]">
+      <i data-lucide="user" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold mt-0.5">Profil</span>
+    </button>
+  </nav>
+
+  <!-- ==================== FLOATING DAYN AI BUTTON ==================== -->
+  <button type="button" onclick="openDaynChat()" aria-label="Buka Asisten Dayn AI" class="fixed bottom-24 right-4 sm:bottom-6 sm:right-6 z-40 group flex items-center gap-2.5 bg-[#88AB8E] hover:bg-[#76997c] text-white pl-1.5 pr-4 py-1.5 rounded-full shadow-xl border-2 border-[#F2F1EB] transition hover:scale-105">
+    <img src="images/pigi-img-04.jpg" alt="Dayn AI" class="w-10 h-10 rounded-full object-cover bg-[#F2F1EB] dayn-anim-idle" />
+    <div class="text-left leading-tight">
+      <div class="text-xs font-bold">Dayn AI</div>
+      <div class="text-[10px] text-[#EEE7DA]">Teman Jalanmu</div>
+    </div>
+  </button>
+
+  <!-- ==================== MODAL: DETAILED DESTINATION PAGE ==================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-[#1C3124]/60 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen flex items-start justify-center p-0 sm:p-6">
+      <div id="detailContent" class="bg-[#F2F1EB] w-full max-w-4xl sm:rounded-[28px] overflow-hidden shadow-2xl my-0 sm:my-4"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DAYN AI CHAT PANEL ==================== -->
+  <div id="daynModal" class="fixed inset-0 z-50 hidden bg-[#1C3124]/50 backdrop-blur-xs flex items-end sm:items-center justify-center sm:justify-end p-0 sm:p-6">
+    <div class="bg-[#F2F1EB] w-full sm:w-[420px] h-[85vh] sm:h-[620px] rounded-t-[28px] sm:rounded-[28px] shadow-2xl border border-[#AFC8AD]/60 flex flex-col overflow-hidden">
+      <!-- Dayn Header -->
+      <div class="bg-[#88AB8E] text-white p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-[#F2F1EB] p-0.5 overflow-hidden shrink-0">
+            <img id="daynChatAvatar" src="images/pigi-img-04.jpg" alt="Dayn AI" class="w-full h-full object-cover rounded-full dayn-anim-greeting" />
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="font-editorial font-bold text-lg leading-none">Dayn AI</h3>
+              <span id="daynStateLabel" class="px-2 py-0.5 rounded-full bg-[#F2F1EB]/25 text-[10px] font-semibold">Menyapa</span>
+            </div>
+            <p class="text-[11px] text-[#EEE7DA] mt-0.5">AI Travel Agent • 124 Destinasi &amp; 38 Provinsi</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDaynChat()" class="p-2 rounded-full hover:bg-white/20 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Dayn Messages -->
+      <div id="daynMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F2F1EB]"></div>
+
+      <!-- Agent Mode & Suggested Prompts -->
+      <div class="px-4 py-2 bg-[#EEE7DA]/90 border-t border-[#AFC8AD]/40 space-y-1.5">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <span class="text-[10px] font-bold uppercase text-[#526058] shrink-0">Agent:</span>
+          <button type="button" onclick="sendDaynMessage('Carikan wisata pantai di Sulawesi atau Maluku yang hemat')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F2F1EB] hover:bg-[#AFC8AD]/40 text-[#1C3124] text-[11px] font-semibold border border-[#AFC8AD]/60 transition">🏝️ Wisata Timur</button>
+          <button type="button" onclick="sendDaynMessage('Rute dan transportasi ke Danau Toba Sumatera Utara')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F2F1EB] hover:bg-[#AFC8AD]/40 text-[#1C3124] text-[11px] font-semibold border border-[#AFC8AD]/60 transition">✈️ Rute &amp; Bandara</button>
+          <button type="button" onclick="sendDaynMessage('Buatkan itinerary 3 hari di Bali')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F2F1EB] hover:bg-[#AFC8AD]/40 text-[#1C3124] text-[11px] font-semibold border border-[#AFC8AD]/60 transition">📅 Itinerary 3 Hari</button>
+          <button type="button" onclick="sendDaynMessage('Kalau tiket ke Labuan Bajo penuh, apa alternatifnya?')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F2F1EB] hover:bg-[#AFC8AD]/40 text-[#1C3124] text-[11px] font-semibold border border-[#AFC8AD]/60 transition">🔄 Alternatif Penuh</button>
+          <button type="button" onclick="sendDaynMessage('Budget Rp1 juta, mau liburan ke mana?')" class="shrink-0 px-2.5 py-1 rounded-full bg-[#F2F1EB] hover:bg-[#AFC8AD]/40 text-[#1C3124] text-[11px] font-semibold border border-[#AFC8AD]/60 transition">💰 Budget Hemat</button>
+        </div>
+      </div>
+
+      <!-- Dayn Input -->
+      <form onsubmit="handleDaynSubmit(event)" class="p-3 bg-[#F2F1EB] border-t border-[#AFC8AD]/50 flex items-center gap-2">
+        <input id="daynInput" type="text" placeholder="Tanya Dayn soal destinasi, biaya, atau rute..." class="flex-1 bg-[#EEE7DA] px-4 py-2.5 rounded-xl text-sm text-[#1C3124] focus:outline-none" />
+        <button type="submit" class="p-2.5 rounded-xl bg-[#88AB8E] hover:bg-[#76997c] text-white transition">
+          <i data-lucide="send" class="w-4 h-4"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PREMIUM SUBSCRIPTION ==================== -->
+  <div id="premiumModal" class="fixed inset-0 z-50 hidden bg-[#1C3124]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#F2F1EB] w-full max-w-3xl rounded-[28px] p-6 sm:p-8 shadow-2xl border border-[#AFC8AD] max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-[#88AB8E]/20 text-[#1C3124] text-xs font-semibold">PIGI Membership (Simulasi Demo)</span>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-bold text-[#1C3124] mt-2">Jelajahi Lebih Dalam dengan PIGI Premium</h2>
+          <p class="text-sm text-[#526058] mt-1">Semua informasi dasar dan keamanan tetap gratis. Upgrade untuk cerita budaya mendalam, video tur penuh, dan itinerary lanjutan.</p>
+        </div>
+        <button type="button" onclick="closePremiumModal()" class="p-2 rounded-full bg-[#EEE7DA] hover:bg-[#AFC8AD]/40">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[#EEE7DA] rounded-2xl p-5 border border-[#AFC8AD]/60 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase text-[#88AB8E]">Bulanan</div>
+            <div class="font-editorial text-2xl font-bold text-[#1C3124] mt-1">Rp29.000<span class="text-xs font-normal text-[#526058]">/bln</span></div>
+            <ul class="mt-4 space-y-2 text-xs text-[#2C3531]">
+              <li>• Panduan sejarah & budaya lengkap</li>
+              <li>• Video tur penuh + voice-over</li>
+              <li>• Simpan destinasi tanpa batas</li>
+              <li>• Panduan offline & multi-kota</li>
+            </ul>
+          </div>
+          <button type="button" onclick="activatePlan('monthly', 'PIGI Premium Bulanan')" class="mt-5 w-full py-2.5 rounded-xl bg-[#88AB8E] text-white text-xs font-semibold hover:bg-[#76997c] transition">Aktifkan (Demo)</button>
+        </div>
+
+        <div class="bg-[#1C3124] text-[#F2F1EB] rounded-2xl p-5 border-2 border-[#88AB8E] flex flex-col justify-between shadow-lg">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#88AB8E] text-white text-[10px] font-bold">Paling Hemat</span>
+            <div class="text-xs font-bold uppercase text-[#AFC8AD] mt-2">Tahunan</div>
+            <div class="font-editorial text-2xl font-bold mt-1">Rp249.000<span class="text-xs font-normal text-[#EEE7DA]/80">/thn</span></div>
+            <ul class="mt-4 space-y-2 text-xs text-[#EEE7DA]">
+              <li>• Semua manfaat Premium Bulanan</li>
+              <li>• Akses penuh semua kota Indonesia</li>
+              <li>• Asisten Dayn AI prioritas</li>
+              <li>• Panduan pengalaman lokal eksklusif</li>
+            </ul>
+          </div>
+          <button type="button" onclick="activatePlan('annual', 'PIGI Premium Tahunan')" class="mt-5 w-full py-2.5 rounded-xl bg-[#88AB8E] text-white text-xs font-semibold hover:bg-[#76997c] transition">Aktifkan (Demo)</button>
+        </div>
+
+        <div class="bg-[#EEE7DA] rounded-2xl p-5 border border-[#AFC8AD]/60 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase text-[#88AB8E]">City Pass</div>
+            <div class="font-editorial text-2xl font-bold text-[#1C3124] mt-1">Rp19.000<span class="text-xs font-normal text-[#526058]">/kota</span></div>
+            <ul class="mt-4 space-y-2 text-xs text-[#2C3531]">
+              <li>• Pembelian sekali bayar 1 kota</li>
+              <li>• Contoh: City Pass Yogyakarta</li>
+              <li>• Cocok untuk liburan singkat</li>
+              <li>• Akses video & deep guide kota</li>
+            </ul>
+          </div>
+          <button type="button" onclick="activatePlan('city_jogja', 'City Pass Yogyakarta')" class="mt-5 w-full py-2.5 rounded-xl bg-[#F2F1EB] text-[#1C3124] border border-[#88AB8E] text-xs font-semibold hover:bg-[#AFC8AD]/40 transition">Beli City Pass (Demo)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: AUTH (LOGIN / REGISTER DEMO) ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-[#1C3124]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#F2F1EB] w-full max-w-md rounded-[28px] p-6 shadow-2xl border border-[#AFC8AD]">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-editorial text-2xl font-bold text-[#1C3124]">Masuk / Daftar PIGI</h2>
+        <button type="button" onclick="closeAuthModal()" class="p-2 rounded-full bg-[#EEE7DA]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#526058] mb-1">Nama Lengkap</label>
+          <input id="authNameInput" required type="text" placeholder="Contoh: Raka Pratama" class="w-full px-3.5 py-2.5 rounded-xl bg-[#EEE7DA] border border-[#AFC8AD]/60 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#526058] mb-1">Email</label>
+          <input id="authEmailInput" required type="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#EEE7DA] border border-[#AFC8AD]/60 text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#88AB8E] text-white font-semibold text-sm hover:bg-[#76997c] transition">Simpan Profil (Demo)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FALLBACK PLATFORM & ALTERNATIF PENUH ==================== -->
+  <div id="fallbackModal" class="fixed inset-0 z-50 hidden bg-[#1C3124]/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#F2F1EB] w-full max-w-2xl rounded-[28px] shadow-2xl border border-[#AFC8AD] overflow-hidden my-6">
+      <div class="bg-[#1C3124] text-[#F2F1EB] p-5 sm:p-6 flex items-start justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-semibold">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Kuota Penuh / Cek Ketersediaan Mitra
+          </span>
+          <h3 id="fallbackTitle" class="font-editorial text-xl sm:text-2xl font-bold mt-2">Opsi Alternatif &amp; Platform Mitra</h3>
+          <p id="fallbackSubtitle" class="text-xs sm:text-sm text-[#EEE7DA]/85 mt-1"></p>
+        </div>
+        <button type="button" onclick="closeFallbackModal()" class="p-2 rounded-full hover:bg-white/15 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="fallbackBody" class="p-5 sm:p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REPORT INCORRECT INFO ==================== -->
+  <div id="reportModal" class="fixed inset-0 z-50 hidden bg-[#1C3124]/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#F2F1EB] w-full max-w-md rounded-[28px] p-6 shadow-2xl border border-[#AFC8AD]">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-editorial text-xl font-bold text-[#1C3124]">Laporkan Informasi Keliru</h3>
+        <button type="button" onclick="closeReportModal()" class="p-2 rounded-full bg-[#EEE7DA]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitReport(event)" class="space-y-3">
+        <input type="hidden" id="reportDestId" />
+        <select id="reportField" class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA] border border-[#AFC8AD]/60 text-sm">
+          <option value="Harga Tiket">Harga Tiket Masuk</option>
+          <option value="Jam Buka">Jam Operasional</option>
+          <option value="Alamat / Lokasi">Alamat / Lokasi</option>
+          <option value="Fasilitas / Aturan">Fasilitas atau Aturan</option>
+        </select>
+        <textarea id="reportNote" required rows="3" placeholder="Tuliskan informasi terbaru yang kamu temukan..." class="w-full px-3 py-2 rounded-xl bg-[#EEE7DA] border border-[#AFC8AD]/60 text-sm"></textarea>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#88AB8E] text-white text-sm font-semibold hover:bg-[#76997c] transition">Kirim Laporan ke Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-full bg-[#1C3124] text-[#F2F1EB] text-xs font-semibold shadow-lg"></div>
+
+    <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
